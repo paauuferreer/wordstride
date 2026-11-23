@@ -50,6 +50,16 @@ const syllabus = [
     ['grammar', 'grammer', 'Grammar ends in -ar and has a double m.'],
     ['restaurant', 'restaraunt', 'The u comes just after the first a.']
   ]],
+  ['editing', 'Proofreading desk', 'brief', 'teal', 'Give work and school writing a final polish.', [
+    ['maintenance', 'maintainance', 'The noun starts with mainten, even though the verb is maintain.'],
+    ['pronunciation', 'pronounciation', 'Pronunciation uses -nun-, while pronounce uses -noun-.'],
+    ['questionnaire', 'questionaire', 'Combine question and -naire, giving the word two n’s.'],
+    ['privilege', 'privelege', 'The first two vowel letters are both i.'],
+    ['conscience', 'concience', 'Conscience contains the whole word science.'],
+    ['convenient', 'convienient', 'Start with conven-, as in convention.'],
+    ['guarantee', 'garantee', 'Begin with gua and end with tee.'],
+    ['rhythm', 'rythm', 'Write an h after the r and another after the t.']
+  ]]
 ];
 
 const course = syllabus.map(([id, title, icon, colour, description, entries]) => ({
