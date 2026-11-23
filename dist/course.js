@@ -40,6 +40,16 @@ const syllabus = [
     ['decision', 'decission', 'The ending is -sion, with one s.'],
     ['successful', 'succesful', 'Keep both s’s from success and add -ful, with one l.']
   ]],
+  ['everyday', 'Everyday essentials', 'star', 'violet', 'Edit the words that turn up in everyday writing.', [
+    ['because', 'becuase', 'Break it into be + cause to remember the order of a and u.'],
+    ['different', 'diffrent', 'Write all three parts: dif + fer + ent.'],
+    ['environment', 'enviroment', 'The last n in environ stays before -ment.'],
+    ['separate', 'seperate', 'The middle of separate is par. Think of splitting something into parts.'],
+    ['government', 'goverment', 'Start with govern, then add -ment.'],
+    ['calendar', 'calender', 'A calendar for dates ends in -ar.'],
+    ['grammar', 'grammer', 'Grammar ends in -ar and has a double m.'],
+    ['restaurant', 'restaraunt', 'The u comes just after the first a.']
+  ]],
 ];
 
 const course = syllabus.map(([id, title, icon, colour, description, entries]) => ({
