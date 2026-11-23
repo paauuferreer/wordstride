@@ -10,6 +10,16 @@ const syllabus = [
     ['recommend', 'reccommend', 'Use one c and two m’s.'],
     ['tomorrow', 'tommorow', 'Tomorrow doubles the r. The m appears once.']
   ]],
+  ['vowels', 'Vowel switch', 'shuffle', 'teal', 'Put tricky vowel pairs in the right order.', [
+    ['receive', 'recieve', 'After c, write e then i in receive.'],
+    ['believe', 'beleive', 'Believe has ie in the middle, like belief.'],
+    ['friend', 'freind', 'Write i before e in friend.'],
+    ['weird', 'wierd', 'Weird begins with wei, like weigh.'],
+    ['their', 'thier', 'Their has ei, even without a preceding c.'],
+    ['piece', 'peice', 'Piece starts with pie. Think of a piece of pie.'],
+    ['foreign', 'foriegn', 'Write e before i after for.'],
+    ['ceiling', 'cieling', 'Ceiling begins with cei, like receive.']
+  ]],
 ];
 
 const course = syllabus.map(([id, title, icon, colour, description, entries]) => ({
