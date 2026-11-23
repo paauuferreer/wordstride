@@ -30,6 +30,16 @@ const syllabus = [
     ['doubt', 'dowt', 'Doubt keeps a silent b before the t.'],
     ['knowledge', 'nowledge', 'Start with know, including the silent k.']
   ]],
+  ['endings', 'The final letters', 'pencil', 'blue', 'Practise common suffixes and word endings.', [
+    ['definitely', 'definately', 'Start with definite and add -ly.'],
+    ['happily', 'happyly', 'Change the y in happy to i before adding -ly.'],
+    ['beginning', 'begining', 'Double the final n in begin before adding -ing.'],
+    ['argument', 'arguement', 'Drop the final e from argue before adding -ment.'],
+    ['truly', 'truely', 'Drop the e from true before adding -ly.'],
+    ['business', 'bussiness', 'Use one s before i and two at the end.'],
+    ['decision', 'decission', 'The ending is -sion, with one s.'],
+    ['successful', 'succesful', 'Keep both s’s from success and add -ful, with one l.']
+  ]],
 ];
 
 const course = syllabus.map(([id, title, icon, colour, description, entries]) => ({
