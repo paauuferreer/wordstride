@@ -20,6 +20,16 @@ const syllabus = [
     ['foreign', 'foriegn', 'Write e before i after for.'],
     ['ceiling', 'cieling', 'Ceiling begins with cei, like receive.']
   ]],
+  ['silent', 'Hidden letters', 'eye', 'peach', 'Catch letters you can see but barely hear.', [
+    ['Wednesday', 'Wensday', 'Break the word into Wed + nes + day.'],
+    ['February', 'Febuary', 'Write the first r even when you barely hear it.'],
+    ['answer', 'anser', 'Remember the silent w.'],
+    ['subtle', 'suttle', 'Subtle includes a silent b.'],
+    ['debt', 'det', 'Debt has a silent b before the t.'],
+    ['autumn', 'autum', 'Keep the final n. You can hear it in autumnal.'],
+    ['doubt', 'dowt', 'Doubt keeps a silent b before the t.'],
+    ['knowledge', 'nowledge', 'Start with know, including the silent k.']
+  ]],
 ];
 
 const course = syllabus.map(([id, title, icon, colour, description, entries]) => ({
