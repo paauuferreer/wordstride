@@ -47,3 +47,28 @@ main { max-width: 1330px; margin: auto; padding: 31px clamp(20px, 4vw, 55px) 48p
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(224px, 268px); gap: 22px; align-items: start; }
 .dash-main, .rail { min-width: 0; }
 .rail { display: grid; gap: 15px; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 295px; padding: clamp(24px, 4vw, 38px); border-radius: 23px; background: #251747; color: #fff; display: flex; align-items: center; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .46; background: radial-gradient(ellipse at 91% 61%, #8958f2, transparent 56%), radial-gradient(#8b6ac059 1px, transparent 1px); background-size: auto, 17px 17px; }
+.hero-content { max-width: 67%; position: relative; z-index: 1; }
+.eyebrow { display: flex; align-items: center; gap: 7px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; font-size: .72rem; color: #d7c6ff; }
+.eyebrow svg { width: 15px; height: 15px; }
+.hero h1 { font-size: clamp(2.15rem, 3.7vw, 3.65rem); letter-spacing: -.075em; margin: 12px 0 10px; }
+.hero p { color: #e0d9ee; font-size: .98rem; max-width: 345px; margin-bottom: 23px; }
+.hero-art { position: absolute; width: 245px; height: 225px; right: 1%; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.art-orbit, .art-orbit::after { position: absolute; inset: 9px 18px; border: 1px solid #d5bcff4a; border-radius: 50%; transform: rotate(-24deg); }
+.art-orbit::after { content: ""; inset: 19px -7px; transform: rotate(77deg); }
+.art-tile { position: absolute; display: grid; place-items: center; font: 800 43px/1 Manrope, sans-serif; box-shadow: 0 9px 0 #130c2f66, 0 19px 25px #130c2f59; }
+.tile-a { width: 105px; height: 105px; border-radius: 27px; top: 38px; left: 30px; background: #cdb3ff; color: #391d75; transform: rotate(-13deg); }
+.tile-b { width: 96px; height: 96px; border-radius: 26px; top: 100px; left: 112px; background: #d9ff91; color: #27361d; transform: rotate(12deg); }
+.tile-b svg { width: 48px; height: 48px; stroke-width: 2.4; }
+.art-spark { position: absolute; color: #f6d59e; top: 38px; right: 32px; font-size: 31px; }
+.art-dot { position: absolute; color: #cdb3ff; bottom: 18px; left: 54px; font-size: 20px; }
+.button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 11px; padding: 9px 16px; background: var(--accent); color: #fff; font-weight: 800; box-shadow: 0 3px 0 var(--accent-dark); transition: background .15s, transform .15s; }
+.button:hover { background: var(--accent-dark); }
+.button:active { transform: translateY(2px); }
+.button:disabled { opacity: .47; box-shadow: none; }
+.button svg { width: 18px; height: 18px; }
+.button.lime { background: #d9ff91; color: #262a20; box-shadow: 0 3px 0 #a6cb67; }
+.button.lime:hover { background: #e7ffbd; }
+.button.secondary { background: #fff; color: #5129b8; border-color: #e1d7f8; box-shadow: none; }
+.button.secondary:hover { background: #f6efff; }
