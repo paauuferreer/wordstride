@@ -182,3 +182,18 @@ function progressPage() {
     }).join('')}</ul></section>`;
 }
 
+function render() {
+  const requested = location.hash.slice(1);
+  const page = Object.hasOwn(labels, requested) ? requested : 'learn';
+  document.querySelector('#breadcrumb-current').textContent = labels[page];
+  document.querySelector('#top-days').textContent = streak();
+  const notice = document.querySelector('#review-count');
+  notice.textContent = Object.keys(progress.review).length;
+  notice.hidden = notice.textContent === '0';
+  document.querySelectorAll('[data-page]').forEach(link => {
+    if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  main.innerHTML = { learn: learnPage, review: reviewPage, progress: progressPage }[page]();
+}
+
