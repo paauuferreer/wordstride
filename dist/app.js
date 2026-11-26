@@ -75,3 +75,56 @@ async function playEffect(name) {
   }
 }
 
+function loadProgress() {
+  try {
+    return { ...blankProgress(), ...JSON.parse(localStorage.getItem(storageKey)) };
+  } catch {
+    return blankProgress();
+  }
+}
+
+let progress = loadProgress();
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  } catch {
+    notify('Progress could not be saved in this browser.');
+  }
+}
+
+function dayKey(offset = 0) {
+  const day = new Date();
+  day.setDate(day.getDate() + offset);
+  return [day.getFullYear(), day.getMonth() + 1, day.getDate()].join('-');
+}
+
+function streak() {
+  let length = 0;
+  const start = progress.days[dayKey()] ? 0 : -1;
+  while (progress.days[dayKey(start - length)]) length++;
+  return length;
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.hidden = false;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
+}
+
+function week() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const offset = index - 6;
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    const active = Boolean(progress.days[dayKey(offset)]);
+    const day = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date);
+    return '<span class="day ' + (active ? 'on' : '') + '" aria-label="' + day + (active ? ', practised' : ', no practice') + '"><span aria-hidden="true">' + day[0] + '</span><b aria-hidden="true">' + (active ? icon('check') : '·') + '</b></span>';
+  }).join('');
+}
+
+function button(label, action, style = '', iconName = '', id = '') {
+  return '<button type="button" class="button ' + style + '" data-action="' + action + '" data-id="' + id + '">' + (iconName ? icon(iconName) : '') + label + '</button>';
+}
+
