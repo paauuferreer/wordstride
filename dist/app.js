@@ -197,3 +197,36 @@ function render() {
   main.innerHTML = { learn: learnPage, review: reviewPage, progress: progressPage }[page]();
 }
 
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+function start(mode, id) {
+  const unit = course.find(item => item.id === id);
+  const setup = {
+    lesson: () => ({ title: unit.title, list: shuffle(unit.words) }),
+    mixed: () => ({ title: 'Mixed challenge', list: shuffle(words).slice(0, 8) }),
+    listening: () => ({ title: 'Listen and spell', list: shuffle(words).slice(0, 6) }),
+    mistakes: () => ({
+      title: 'Your mistakes',
+      list: words.filter(word => progress.review[word.id])
+        .sort((a, b) => progress.review[b.id] - progress.review[a.id]).slice(0, 8)
+    })
+  }[mode]();
+  if (!setup.list.length) { closeModal(); return; }
+  const questions = setup.list.map((word, index) => {
+    const format = mode === 'listening' ? 'audio' : ['spot', 'type', 'pick', 'spot'][index % 4];
+    const shown = format === 'spot' && index % 4 === 3 ? word.correct : word.error;
+    const options = format === 'spot' ? ['Correct', 'Incorrect'] : shuffle([word.correct, word.error]);
+    const answer = format === 'spot' ? (shown === word.correct ? 'Correct' : 'Incorrect') : word.correct;
+    return { word, format, shown, options, answer };
+  });
+  session = { mode, id, title: setup.title, questions, index: 0, results: [], answer: '' };
+  showExercise(true);
+}
+
