@@ -128,3 +128,57 @@ function button(label, action, style = '', iconName = '', id = '') {
   return '<button type="button" class="button ' + style + '" data-action="' + action + '" data-id="' + id + '">' + (iconName ? icon(iconName) : '') + label + '</button>';
 }
 
+function learnPage() {
+  const next = course.find(unit => progress.completed[unit.id] === undefined);
+  const completed = Object.keys(progress.completed).length;
+  const today = progress.days[dayKey()] || 0;
+  const misses = Object.keys(progress.review).length;
+  const headline = next ? 'Make every<br>letter count.' : 'Keep your<br>skills sharp.';
+  const heroText = next ? 'Spot the mistakes hiding in everyday English and learn how to fix them.' : 'You’ve finished the course. Try a mixed challenge or revisit a spelling pattern.';
+  return `<div class="dashboard"><div class="dash-main">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">${icon('spark')} English spelling</p>
+        <h1>${headline}</h1><p>${heroText}</p>
+        ${next ? button(completed ? 'Continue learning' : 'Start learning', 'lesson', 'lime', 'play', next.id) : button('Mixed challenge', 'mixed', 'lime', 'shuffle')}
+      </div>
+      <div class="hero-art" aria-hidden="true"><span class="art-orbit"></span><span class="art-tile tile-a">Aa</span><span class="art-tile tile-b">${icon('check')}</span><span class="art-spark">✦</span><span class="art-dot">✧</span></div>
+    </section>
+    <section aria-labelledby="path-title"><div class="section-title"><h2 id="path-title">Learning path</h2><p>${completed} of ${course.length} lessons complete</p></div>
+      <div class="unit-grid">${course.map(unit => {
+        const done = progress.completed[unit.id] !== undefined;
+        return `<button type="button" class="card unit" data-action="lesson" data-id="${unit.id}">${tile(unit.icon, unit.colour)}<span><strong>${unit.title}</strong><small>${unit.description}</small></span><span class="unit-state" ${done ? 'aria-label="Completed"' : 'aria-hidden="true"'}>${icon(done ? 'check' : 'play')}</span></button>`;
+      }).join('')}</div>
+    </section>
+  </div><aside class="rail" aria-label="Your learning activity">
+    <section class="card rail-card"><h2 class="rail-title">${tile('target')} Daily goal</h2><p class="goal-number"><strong>${today}</strong> / ${progress.goal} XP</p><progress class="meter" aria-label="Daily XP goal" max="${progress.goal}" value="${today}"></progress><p>${today >= progress.goal ? 'Goal reached for today.' : 'Finish a lesson to earn XP.'}</p></section>
+    <section class="card rail-card"><h2 class="rail-title">${tile('flame', 'peach')} ${streak()}-day streak</h2><div class="days">${week()}</div><p>${streak() ? 'Your last seven days of practice.' : 'Practise today to start your streak.'}</p></section>
+    <section class="card rail-card"><h2 class="rail-title">${tile('layers', 'teal')} Review queue</h2><p class="goal-number"><strong>${misses}</strong> ${misses === 1 ? 'word' : 'words'} to revisit</p><a class="text-link" href="#review">Open review</a></section>
+  </aside></div>`;
+}
+
+function reviewPage() {
+  const misses = Object.keys(progress.review).length;
+  return `<header class="page-heading"><h1>Review</h1><p>Practise the words you miss most or try a fresh mix.</p></header>
+    <div class="review-grid">
+      <article class="card review-card">${tile('layers', 'teal')}<h2>Your mistakes</h2><p>${misses ? misses + (misses === 1 ? ' word is' : ' words are') + ' waiting in your queue. Correct them to clear them.' : 'Words you miss in a finished session will appear here.'}</p>
+        ${misses ? button('Review mistakes', 'mistakes') : '<a class="button secondary" href="#learn">Choose a lesson</a>'}</article>
+      <article class="card review-card">${tile('shuffle')}<h2>Mixed challenge</h2><p>Eight words from across the course, with a different mix each time.</p>${button('Start challenge', 'mixed')}</article>
+      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Listen to six words and type what you hear.' : 'Audio practice needs a browser with text-to-speech.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
+    </div>`;
+}
+
+function progressPage() {
+  const accuracy = progress.attempts ? Math.round(progress.correct * 100 / progress.attempts) + '%' : '–';
+  return `<header class="page-heading"><h1>Your progress</h1><p>See how your spelling changes with practice.</p></header>
+    <div class="stats-grid">
+      <article class="card stat">${tile('spark')}<h2>Total XP</h2><strong>${progress.xp}</strong></article>
+      <article class="card stat">${tile('target', 'teal')}<h2>Accuracy</h2><strong>${accuracy}</strong></article>
+      <article class="card stat">${tile('flame', 'peach')}<h2>Day streak</h2><strong>${streak()}</strong></article>
+    </div>
+    <section class="card results"><h2>Best lesson scores</h2><ul>${course.map(unit => {
+      const score = progress.completed[unit.id];
+      return '<li><strong>' + unit.title + '</strong><small>' + (score === undefined ? 'Ready to start' : score + ' / ' + unit.words.length) + '</small></li>';
+    }).join('')}</ul></section>`;
+}
+
