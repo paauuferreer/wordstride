@@ -36,3 +36,42 @@ let session;
 let previousFocus;
 let toastTimer;
 
+function blankProgress() {
+  return { xp: 0, correct: 0, attempts: 0, completed: {}, review: {}, days: {}, goal: 30, voice: 'en-GB', sounds: true };
+}
+
+const melodies = {
+  correct: [659, 880],
+  incorrect: [294, 247],
+  finish: [523, 659, 784, 1047]
+};
+let soundContext;
+
+async function playEffect(name) {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!progress.sounds || !Audio) return;
+  try {
+    soundContext ??= new Audio();
+    if (soundContext.state !== 'running') await soundContext.resume();
+    if (!progress.sounds) return;
+    const start = soundContext.currentTime;
+    melodies[name].forEach((frequency, index) => {
+      const time = start + index * 0.095;
+      const oscillator = soundContext.createOscillator();
+      const volume = soundContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      volume.gain.setValueAtTime(0.0001, time);
+      volume.gain.exponentialRampToValueAtTime(0.12, time + 0.012);
+      volume.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+      oscillator.connect(volume);
+      volume.connect(soundContext.destination);
+      oscillator.onended = () => { oscillator.disconnect(); volume.disconnect(); };
+      oscillator.start(time);
+      oscillator.stop(time + 0.17);
+    });
+  } catch {
+    // Audio may be unavailable even when the browser exposes AudioContext.
+  }
+}
+
