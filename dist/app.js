@@ -319,3 +319,84 @@ function complete() {
   document.querySelector('#modal-title').focus();
 }
 
+function settings() {
+  setModal(`<div class="modal-head"><h2 id="modal-title">Settings</h2>${closeButton}</div>
+    <div class="settings-row"><label for="sounds">Sound effects</label><input id="sounds" type="checkbox" ${progress.sounds ? 'checked' : ''}></div>
+    <div class="settings-row"><label for="goal">Daily XP goal</label><select id="goal">
+    ${[20, 30, 50, 80].map(xp => '<option value="' + xp + '"' + (progress.goal === xp ? ' selected' : '') + '>' + xp + ' XP</option>').join('')}</select></div>
+    <div class="settings-row"><label for="voice">Audio accent</label><select id="voice"><option value="en-GB"${progress.voice === 'en-GB' ? ' selected' : ''}>British English</option><option value="en-US"${progress.voice === 'en-US' ? ' selected' : ''}>American English</option></select></div>
+    <p>Your progress is saved in this browser.</p><div class="modal-actions end">${button('Done', 'close')}</div>`);
+}
+
+document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
+window.addEventListener('hashchange', render);
+modal.addEventListener('close', () => {
+  if (audioAvailable) speechSynthesis.cancel();
+  session = undefined;
+  if (previousFocus?.isConnected) previousFocus.focus();
+  else document.querySelector('[aria-current="page"]').focus();
+});
+
+modal.addEventListener('submit', event => {
+  event.preventDefault();
+  submitExercise();
+});
+
+modal.addEventListener('input', event => {
+  if (event.target.id !== 'answer-input') return;
+  session.answer = event.target.value;
+  modal.querySelector('[type="submit"]').disabled = !session.answer.trim();
+});
+
+modal.addEventListener('change', event => {
+  if (event.target.id === 'goal') progress.goal = Number(event.target.value);
+  if (event.target.id === 'sounds') {
+    progress.sounds = event.target.checked;
+    if (progress.sounds) playEffect('correct');
+  }
+  if (event.target.id === 'voice') progress.voice = event.target.value;
+  saveProgress();
+  render();
+});
+
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-action]');
+  if (!control) return;
+  const { action, id } = control.dataset;
+  switch (action) {
+    case 'lesson': case 'mixed': case 'mistakes': case 'listening':
+      start(action, id);
+      break;
+    case 'close':
+      closeModal();
+      break;
+    case 'restart':
+      // Reuse the exact round so learners can compare attempts.
+      session = { ...session, index: 0, results: [], answer: '' };
+      showExercise(true);
+      break;
+    case 'choose': {
+      session.answer = id;
+      modal.querySelectorAll('.answer').forEach(answer => answer.setAttribute('aria-pressed', String(answer === control)));
+      modal.querySelector('[type="submit"]').disabled = false;
+      break;
+    }
+    case 'audio': {
+      const word = session.questions[session.index].word.correct;
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = progress.voice;
+      utterance.rate = .82;
+      utterance.onerror = event => {
+        if (event.error !== 'interrupted' && event.error !== 'canceled') notify('This device could not play the word. Try another voice or mode.');
+      };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+      break;
+    }
+    case 'settings':
+      settings();
+      break;
+  }
+});
+
+render();
