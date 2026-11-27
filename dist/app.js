@@ -278,3 +278,44 @@ function showExercise(focus = false) {
   if (focus) document.querySelector(answered ? '[type="submit"]' : '#modal-title').focus();
 }
 
+function submitExercise() {
+  if (session.results[session.index]) {
+    if (session.index === session.questions.length - 1) { complete(); return; }
+    session.index++;
+    session.answer = '';
+    showExercise(true);
+    return;
+  }
+  if (!session.answer.trim()) return;
+  const question = session.questions[session.index];
+  const correct = session.answer.trim().toLowerCase() === question.answer.toLowerCase();
+  session.results.push({ word: question.word, correct });
+  playEffect(correct ? 'correct' : 'incorrect');
+  showExercise(true);
+}
+
+function complete() {
+  const total = session.questions.length;
+  const correct = session.results.filter(result => result.correct).length;
+  const xp = 5 + correct * 5;
+  playEffect('finish');
+  progress.xp += xp;
+  progress.attempts += total;
+  progress.correct += correct;
+  progress.days[dayKey()] = (progress.days[dayKey()] || 0) + xp;
+  if (session.mode === 'lesson') progress.completed[session.id] = Math.max(correct, progress.completed[session.id] ?? 0);
+  session.results.forEach(result => {
+    const id = result.word.id;
+    if (!result.correct) progress.review[id] = (progress.review[id] || 0) + 1;
+    else if (session.mode === 'mistakes') delete progress.review[id];
+  });
+  saveProgress();
+  render();
+  setModal(`<div class="modal-head"><span></span>${closeButton}</div><div class="summary">${tile('star', 'peach')}
+    <h2 id="modal-title" tabindex="-1">${correct === total ? 'Perfect round!' : 'Practice complete'}</h2>
+    <div class="score">${correct} / ${total}</div><p>${session.title} · +${xp} XP</p>
+    <p>${correct === total ? 'Every answer was correct.' : 'Your missed words are ready to review.'}</p></div>
+    <div class="modal-actions">${button('Play again', 'restart', 'secondary', 'restart')}${button('Done', 'close')}</div>`);
+  document.querySelector('#modal-title').focus();
+}
+
