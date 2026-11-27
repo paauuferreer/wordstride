@@ -230,3 +230,51 @@ function start(mode, id) {
   showExercise(true);
 }
 
+function setModal(body) {
+  modal.innerHTML = '<div class="modal-inner">' + body + '</div>';
+  if (!modal.open) {
+    previousFocus = document.activeElement;
+    modal.showModal();
+  }
+}
+
+function closeModal() {
+  if (modal.open) modal.close();
+}
+
+const closeButton = '<button type="button" class="icon-button" data-action="close" aria-label="Close">' + icon('close') + '</button>';
+const restartButton = '<button type="button" class="text-link" data-action="restart">' + icon('restart') + ' Restart</button>';
+
+function showExercise(focus = false) {
+  const question = session.questions[session.index];
+  const { word, format, shown, options, answer } = question;
+  const outcome = session.results[session.index];
+  const answered = Boolean(outcome);
+  const title = { spot: 'Is this word spelled correctly?', type: 'Fix the spelling', pick: 'Pick the correct spelling', audio: 'Type the word you hear' }[format];
+  const help = {
+    spot: 'Some words are already right. Look closely before you decide.',
+    type: 'Rewrite the whole word with the letters in the right places.',
+    pick: 'Choose the version you would use in your own writing.',
+    audio: 'You can replay the word as many times as you need.'
+  }[format];
+  const input = format === 'type' || format === 'audio';
+  const visual = format === 'audio'
+    ? button('Play word', 'audio', 'secondary', 'headphones')
+    : format === 'pick' ? '' : '<div class="word-display">' + shown + '</div>';
+  const controls = input
+    ? '<label for="answer-input">Your spelling</label><input id="answer-input" class="answer-input" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"' + (answered ? ' disabled' : '') + '>'
+    : '<div class="answer-grid">' + options.map(option => {
+      let style = '';
+      if (answered && option === answer) style = 'correct';
+      else if (answered && option === session.answer) style = 'wrong';
+      return '<button type="button" class="answer ' + style + '" data-action="choose" data-id="' + option + '" aria-pressed="' + (option === session.answer) + '"' + (answered ? ' disabled' : '') + '>' + option + '</button>';
+    }).join('') + '</div>';
+  const feedback = answered ? '<div role="status" class="feedback ' + (outcome.correct ? '' : 'wrong') + '"><strong>' + (outcome.correct ? 'That’s right!' : 'Keep practising.') + ' Correct spelling: ' + word.correct + '.</strong><p>' + word.tip + '</p></div>' : '';
+  setModal(`<div class="lesson-header">${closeButton}<progress class="meter" max="${session.questions.length}" value="${session.index + Number(answered)}" aria-label="Exercise progress"></progress>
+    <small>${session.index + 1} / ${session.questions.length}</small></div>
+    <div class="exercise"><h2 id="modal-title" tabindex="-1">${title}</h2><p>${help}</p>${visual}</div>
+    <form id="exercise-form">${controls}${feedback}<div class="modal-actions">${restartButton}<button type="submit" class="button"${!answered && !session.answer.trim() ? ' disabled' : ''}>${answered ? (session.index + 1 === session.questions.length ? 'See results' : 'Continue') : 'Check answer'}</button></div></form>`);
+  if (input) document.querySelector('#answer-input').value = session.answer;
+  if (focus) document.querySelector(answered ? '[type="submit"]' : '#modal-title').focus();
+}
+
