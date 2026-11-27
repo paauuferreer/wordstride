@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Spot common English spelling mistakes, learn the patterns and practise the words you miss.">
+  <title>Wordstride · English Spelling</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  color-scheme: light;
+  --page: #f7f7fc; --white: #fff; --ink: #1d1834; --muted: #625e76;
+  --line: #e8e5f0; --accent: #6740d9; --accent-dark: #5231b9;
+  --violet: #efe7ff; --teal: #daf6ee; --peach: #ffece1; --blue: #e3edff;
+  --shadow: 0 8px 26px #25204a08;
+  font: 16px/1.5 "DM Sans", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+a { text-decoration: none; color: inherit; }
+:focus-visible { outline: 3px solid #8965f1; outline-offset: 4px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .brand { font-family: Manrope, "DM Sans", system-ui, sans-serif; font-weight: 800; line-height: 1.15; }
+svg { width: 21px; height: 21px; flex: none; vertical-align: middle; }
+.shell { min-height: 100dvh; display: grid; grid-template-columns: 215px minmax(0, 1fr); }
+.sidebar { display: flex; flex-direction: column; padding: 28px 17px 19px; background: var(--white); border-right: 1px solid var(--line); position: sticky; top: 0; height: 100dvh; z-index: 3; }
+.brand { display: inline-flex; align-items: center; gap: 9px; padding: 0 7px; font-size: 23px; letter-spacing: -1.3px; white-space: nowrap; }
+.brand-icon, .course-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: white; }
+.brand-icon { box-shadow: 0 3px 0 #4f2cae; }
+.brand-dot { color: var(--accent); }
+.navigation { display: grid; gap: 6px; margin-top: 40px; }
+.navigation a, .settings-link { display: flex; align-items: center; gap: 11px; padding: 12px; border-radius: 11px; color: var(--muted); font-weight: 700; }
+.navigation a:hover, .settings-link:hover { background: #f6f3fd; }
+.navigation a[aria-current="page"] { color: #5129c5; background: #eee8ff; }
+.nav-count { margin-left: auto; font-size: .79rem; padding: 0 7px; background: var(--white); border-radius: 8px; }
+.sidebar-bottom { margin-top: auto; }
+.settings-link { width: 100%; background: none; border: 0; text-align: left; }
+.course-id { padding: 17px 4px 2px; margin-top: 13px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 9px; }
+.course-avatar { background: #f0ebfb; color: #562dbd; font-weight: 800; font-size: .79rem; flex: none; }
+.course-id strong, .course-id small { display: block; font-size: .85rem; }
+.course-id small { font-size: .76rem; color: var(--muted); }
+.topbar { height: 70px; padding: 0 clamp(20px, 4vw, 55px); border-bottom: 1px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.breadcrumb, .top-streak { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: .88rem; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb svg { color: var(--accent); width: 19px; }
+.breadcrumb strong { color: var(--ink); }
+.crumb-divider { color: #a7a1bc; }
+.top-streak { color: #99411b; border-radius: 10px; background: #fff0e6; padding: 7px 10px; gap: 5px; }
+.top-streak svg { width: 17px; }
+main { max-width: 1330px; margin: auto; padding: 31px clamp(20px, 4vw, 55px) 48px; }
+.dashboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(224px, 268px); gap: 22px; align-items: start; }
+.dash-main, .rail { min-width: 0; }
+.rail { display: grid; gap: 15px; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 295px; padding: clamp(24px, 4vw, 38px); border-radius: 23px; background: #251747; color: #fff; display: flex; align-items: center; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .46; background: radial-gradient(ellipse at 91% 61%, #8958f2, transparent 56%), radial-gradient(#8b6ac059 1px, transparent 1px); background-size: auto, 17px 17px; }
+.hero-content { max-width: 67%; position: relative; z-index: 1; }
+.eyebrow { display: flex; align-items: center; gap: 7px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; font-size: .72rem; color: #d7c6ff; }
+.eyebrow svg { width: 15px; height: 15px; }
+.hero h1 { font-size: clamp(2.15rem, 3.7vw, 3.65rem); letter-spacing: -.075em; margin: 12px 0 10px; }
+.hero p { color: #e0d9ee; font-size: .98rem; max-width: 345px; margin-bottom: 23px; }
+.hero-art { position: absolute; width: 245px; height: 225px; right: 1%; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.art-orbit, .art-orbit::after { position: absolute; inset: 9px 18px; border: 1px solid #d5bcff4a; border-radius: 50%; transform: rotate(-24deg); }
+.art-orbit::after { content: ""; inset: 19px -7px; transform: rotate(77deg); }
+.art-tile { position: absolute; display: grid; place-items: center; font: 800 43px/1 Manrope, sans-serif; box-shadow: 0 9px 0 #130c2f66, 0 19px 25px #130c2f59; }
+.tile-a { width: 105px; height: 105px; border-radius: 27px; top: 38px; left: 30px; background: #cdb3ff; color: #391d75; transform: rotate(-13deg); }
+.tile-b { width: 96px; height: 96px; border-radius: 26px; top: 100px; left: 112px; background: #d9ff91; color: #27361d; transform: rotate(12deg); }
+.tile-b svg { width: 48px; height: 48px; stroke-width: 2.4; }
+.art-spark { position: absolute; color: #f6d59e; top: 38px; right: 32px; font-size: 31px; }
+.art-dot { position: absolute; color: #cdb3ff; bottom: 18px; left: 54px; font-size: 20px; }
+.button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 11px; padding: 9px 16px; background: var(--accent); color: #fff; font-weight: 800; box-shadow: 0 3px 0 var(--accent-dark); transition: background .15s, transform .15s; }
+.button:hover { background: var(--accent-dark); }
+.button:active { transform: translateY(2px); }
+.button:disabled { opacity: .47; box-shadow: none; }
+.button svg { width: 18px; height: 18px; }
+.button.lime { background: #d9ff91; color: #262a20; box-shadow: 0 3px 0 #a6cb67; }
+.button.lime:hover { background: #e7ffbd; }
+.button.secondary { background: #fff; color: #5129b8; border-color: #e1d7f8; box-shadow: none; }
+.button.secondary:hover { background: #f6efff; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); }
+.rail-card { padding: 17px; }
+.rail-title { display: flex; align-items: center; gap: 9px; font-size: 1rem; }
+.rail-card p { color: var(--muted); font-size: .88rem; }
+.tile-icon { width: 40px; height: 40px; border-radius: 12px; display: inline-grid; place-items: center; flex: none; color: #5633b0; background: var(--violet); }
+.tile-icon.teal { background: var(--teal); color: #146652; }
+.tile-icon.peach { background: var(--peach); color: #9c3d13; }
+.tile-icon.blue { background: var(--blue); color: #2e5097; }
+.goal-number { display: flex; align-items: baseline; gap: 5px; margin-top: 14px; }
+.goal-number strong { font: 800 1.5rem/1.1 Manrope, sans-serif; }
+.meter { display: block; width: 100%; height: 9px; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: #ebe6f5; }
+.meter::-webkit-progress-bar { background: #ebe6f5; border-radius: 99px; }
+.meter::-webkit-progress-value { background: var(--accent); border-radius: 99px; }
+.meter::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
+.rail-card .meter { margin: 9px 0 7px; }
+.days { display: flex; justify-content: space-between; gap: 3px; margin: 13px 0 9px; }
+.day { display: grid; gap: 4px; place-items: center; color: var(--muted); font-size: .7rem; }
+.day b { display: grid; place-items: center; border-radius: 8px; width: 24px; height: 24px; background: #f3f0f8; color: #8d859e; }
+.day.on b { background: #ffe5d4; color: #a53d12; }
+.day svg { width: 14px; height: 14px; }
+.rail-card .text-link { margin-top: 12px; }
+.text-link { display: inline-flex; align-items: center; gap: 7px; border: 0; padding: 0; background: none; color: #5730be; font-weight: 800; font-size: .89rem; }
+.text-link:hover { text-decoration: underline; }
+.section-title { margin: 26px 0 12px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+.section-title h2 { font-size: 1.35rem; letter-spacing: -.04em; }
+.section-title p { font-size: .84rem; color: var(--muted); }
+.unit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.unit { width: 100%; min-height: 88px; padding: 12px; display: flex; gap: 10px; align-items: center; text-align: left; color: var(--ink); transition: border-color .15s, transform .15s; }
+.unit:hover { border-color: #a992ec; transform: translateY(-2px); }
+.unit strong, .unit small { display: block; }
+.unit strong { line-height: 1.2; margin-bottom: 4px; }
+.unit small { color: var(--muted); font-size: .79rem; line-height: 1.35; }
+.unit-state { margin-left: auto; color: #6841cf; }
+.unit-state svg { width: 17px; height: 17px; }
+.page-heading { margin: 6px 0 20px; }
+.page-heading h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.07em; margin-bottom: 8px; }
+.page-heading p { color: var(--muted); }
+.review-grid, .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.review-card, .stat, .results { padding: 20px; }
+.review-card h2, .stat h2 { font-size: 1.15rem; margin: 12px 0 7px; }
+.review-card p { color: var(--muted); min-height: 65px; margin-bottom: 14px; }
+.stat strong { font: 800 2.1rem/1.2 Manrope, sans-serif; }
+.results { margin-top: 16px; }
+.results h2 { font-size: 1.2rem; margin-bottom: 9px; }
+.results ul { list-style: none; padding: 0; margin: 0; }
+.results li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.results li:first-child { border-top: 0; }
+.results li small { color: var(--muted); }
+dialog { padding: 0; border: 1px solid var(--line); border-radius: 23px; color: var(--ink); background: #fff; width: min(94vw, 610px); max-height: 92dvh; box-shadow: 0 25px 90px #17112645; }
+dialog::backdrop { background: #17112694; backdrop-filter: blur(4px); }
+.modal-inner { padding: clamp(16px, 4vw, 30px); }
+.modal-head, .lesson-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 15px; }
+.modal-head h2 { font-size: 1.4rem; }
+.icon-button { border: 1px solid var(--line); color: var(--muted); background: #fff; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; flex: none; padding: 0; }
+.icon-button:hover { background: var(--violet); color: var(--accent); }
+.lesson-header .meter { flex: 1; }
+.lesson-header small { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.exercise { margin: 21px 0 15px; }
+.exercise h2 { letter-spacing: -.04em; font-size: clamp(1.45rem, 4vw, 1.9rem); }
+.exercise p { color: var(--muted); margin: 6px 0 14px; }
+.word-display { padding: 15px 11px; min-height: 65px; display: grid; place-items: center; background: #f4efff; color: #442485; border-radius: 13px; font: 800 clamp(1.35rem, 5vw, 2rem)/1.2 Manrope, sans-serif; overflow-wrap: anywhere; }
+.answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
+.answer { min-height: 47px; font-weight: 700; color: var(--ink); border: 2px solid var(--line); border-radius: 11px; background: #fff; padding: 6px; overflow-wrap: anywhere; }
+.answer:hover, .answer[aria-pressed="true"] { border-color: #9171e6; background: #f4edff; }
+.answer.correct { border-color: #27936b; background: #e0f7ec; }
+.answer.wrong { border-color: #c66556; background: #fff0eb; }
+.answer-input { display: block; width: 100%; border: 2px solid var(--line); border-radius: 11px; padding: 11px 12px; margin: 7px 0 11px; color: var(--ink); }
+.feedback { background: #e5f8ee; border-radius: 11px; padding: 10px 13px; margin: 10px 0 15px; color: #174c36; }
+.feedback.wrong { background: #fff0e9; color: #753b25; }
+.feedback p { margin: 3px 0 0; }
+.modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; }
+.modal-actions.end { justify-content: flex-end; }
+.summary { text-align: center; padding: 9px 0 14px; }
+.summary h2 { font-size: 1.8rem; margin: 12px 0 7px; }
+.summary p { color: var(--muted); }
+.score { font: 800 2.6rem/1.25 Manrope, sans-serif; color: var(--accent); margin: 5px 0; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; }
+.settings-row select { border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; background: #fff; color: var(--ink); }
+.toast { z-index: 10; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #251747; color: #fff; border-radius: 10px; padding: 9px 15px; max-width: 90vw; }
+@media (max-width: 1150px) {
+  .hero-art { right: -17px; transform: translateY(-50%) scale(.82); }
+}
+@media (max-width: 940px) {
+  .shell { grid-template-columns: 175px minmax(0, 1fr); }
+  .sidebar { padding-inline: 10px; }
+  .brand { font-size: 20px; }
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+  .rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-art { right: 5px; transform: translateY(-50%) scale(.95); }
+}
+@media (max-width: 680px) {
+  .shell { display: block; }
+  .sidebar { position: fixed; inset: auto 0 0; height: auto; padding: 3px 7px max(5px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); flex-direction: row; align-items: center; }
+  .sidebar .brand, .course-id { display: none; }
+  .navigation { display: flex; margin: 0; flex: 3; gap: 3px; }
+  .sidebar-bottom { flex: 1; }
+  .navigation a, .settings-link { flex: 1; flex-direction: column; gap: 2px; align-items: center; font-size: .73rem; padding: 7px 2px; position: relative; }
+  .nav-count { position: absolute; top: 1px; right: 10%; padding: 0 5px; }
+  .topbar { height: 55px; padding-inline: 14px; }
+  main { padding: 15px 13px 83px; }
+  .hero { border-radius: 17px; min-height: 244px; padding: 19px; }
+  .hero-content { max-width: 76%; }
+  .hero-art { right: -60px; transform: translateY(-50%) scale(.57); }
+  .hero p { font-size: .88rem; margin-bottom: 14px; }
+  .hero h1 { margin-top: 9px; }
+  .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .rail .rail-card:last-child { grid-column: 1 / -1; }
+  .rail-card { padding: 12px; }
+  .days { gap: 2px; }
+  .day b { width: 17px; height: 20px; }
+  .unit-grid { gap: 7px; }
+  .unit { gap: 7px; padding: 8px; align-items: start; }
+  .unit .tile-icon { width: 31px; height: 31px; }
+  .unit .tile-icon svg { width: 16px; height: 16px; }
+  .unit-state { display: none; }
+  .review-grid { grid-template-columns: 1fr; }
+  .review-card p { min-height: 0; }
+  .stats-grid { gap: 6px; }
+  .stat { padding: 10px; }
+  .stat h2 { font-size: .86rem; }
+  .stat strong { font-size: 1.45rem; }
+}
+@media (max-width: 379px) {
+  .hero-art { right: -80px; opacity: .7; }
+  .breadcrumb .crumb-divider, .breadcrumb strong { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Sidebar">
+      <a class="brand" href="#learn"><span class="brand-icon" data-icon="brand"></span><span>wordstride<span class="brand-dot">.</span></span></a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#learn" data-page="learn"><span data-icon="map"></span><span>Learn</span></a>
+        <a href="#review" data-page="review"><span data-icon="layers"></span><span>Review</span><span id="review-count" class="nav-count" hidden></span></a>
+        <a href="#progress" data-page="progress"><span data-icon="bar"></span><span>Progress</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button type="button" class="settings-link" data-action="settings"><span data-icon="settings"></span><span>Settings</span></button>
+        <div class="course-id"><span class="course-avatar">EN</span><span><strong>English spelling</strong><small>British English</small></span></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span data-icon="globe"></span><span>English spelling</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="breadcrumb-current">Learn</strong></div>
+        <a class="top-streak" href="#progress"><span data-icon="flame"></span><strong id="top-days">0</strong><span>day streak</span></a>
+      </header>
+      <main id="main"></main>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+<script>
+// Correct word, common error, and a short spelling cue.
+const syllabus = [
+  ['doubles', 'Double trouble', 'layers', 'violet', 'Spot the consonants that need a twin.', [
+    ['accommodation', 'accomodation', 'There are two c’s and two m’s.'],
+    ['necessary', 'neccessary', 'One c and two s’s. Think of one collar and two sleeves.'],
+    ['occasion', 'ocassion', 'Double the c, then use a single s.'],
+    ['embarrass', 'embarass', 'Double both the r and the s.'],
+    ['committee', 'commitee', 'Double the m, the t and the e.'],
+    ['professional', 'proffesional', 'One f is enough. Double the s instead.'],
+    ['recommend', 'reccommend', 'Use one c and two m’s.'],
+    ['tomorrow', 'tommorow', 'Tomorrow doubles the r. The m appears once.']
+  ]],
+  ['vowels', 'Vowel switch', 'shuffle', 'teal', 'Put tricky vowel pairs in the right order.', [
+    ['receive', 'recieve', 'After c, write e then i in receive.'],
+    ['believe', 'beleive', 'Believe has ie in the middle, like belief.'],
+    ['friend', 'freind', 'Write i before e in friend.'],
+    ['weird', 'wierd', 'Weird begins with wei, like weigh.'],
+    ['their', 'thier', 'Their has ei, even without a preceding c.'],
+    ['piece', 'peice', 'Piece starts with pie. Think of a piece of pie.'],
+    ['foreign', 'foriegn', 'Write e before i after for.'],
+    ['ceiling', 'cieling', 'Ceiling begins with cei, like receive.']
+  ]],
+  ['silent', 'Hidden letters', 'eye', 'peach', 'Catch letters you can see but barely hear.', [
+    ['Wednesday', 'Wensday', 'Break the word into Wed + nes + day.'],
+    ['February', 'Febuary', 'Write the first r even when you barely hear it.'],
+    ['answer', 'anser', 'Remember the silent w.'],
+    ['subtle', 'suttle', 'Subtle includes a silent b.'],
+    ['debt', 'det', 'Debt has a silent b before the t.'],
+    ['autumn', 'autum', 'Keep the final n. You can hear it in autumnal.'],
+    ['doubt', 'dowt', 'Doubt keeps a silent b before the t.'],
+    ['knowledge', 'nowledge', 'Start with know, including the silent k.']
+  ]],
+  ['endings', 'The final letters', 'pencil', 'blue', 'Practise common suffixes and word endings.', [
+    ['definitely', 'definately', 'Start with definite and add -ly.'],
+    ['happily', 'happyly', 'Change the y in happy to i before adding -ly.'],
+    ['beginning', 'begining', 'Double the final n in begin before adding -ing.'],
+    ['argument', 'arguement', 'Drop the final e from argue before adding -ment.'],
+    ['truly', 'truely', 'Drop the e from true before adding -ly.'],
+    ['business', 'bussiness', 'Use one s before i and two at the end.'],
+    ['decision', 'decission', 'The ending is -sion, with one s.'],
+    ['successful', 'succesful', 'Keep both s’s from success and add -ful, with one l.']
+  ]],
+  ['everyday', 'Everyday essentials', 'star', 'violet', 'Edit the words that turn up in everyday writing.', [
+    ['because', 'becuase', 'Break it into be + cause to remember the order of a and u.'],
+    ['different', 'diffrent', 'Write all three parts: dif + fer + ent.'],
+    ['environment', 'enviroment', 'The last n in environ stays before -ment.'],
+    ['separate', 'seperate', 'The middle of separate is par. Think of splitting something into parts.'],
+    ['government', 'goverment', 'Start with govern, then add -ment.'],
+    ['calendar', 'calender', 'A calendar for dates ends in -ar.'],
+    ['grammar', 'grammer', 'Grammar ends in -ar and has a double m.'],
+    ['restaurant', 'restaraunt', 'The u comes just after the first a.']
+  ]],
+  ['editing', 'Proofreading desk', 'brief', 'teal', 'Give work and school writing a final polish.', [
+    ['maintenance', 'maintainance', 'The noun starts with mainten, even though the verb is maintain.'],
+    ['pronunciation', 'pronounciation', 'Pronunciation uses -nun-, while pronounce uses -noun-.'],
+    ['questionnaire', 'questionaire', 'Combine question and -naire, giving the word two n’s.'],
+    ['privilege', 'privelege', 'The first two vowel letters are both i.'],
+    ['conscience', 'concience', 'Conscience contains the whole word science.'],
+    ['convenient', 'convienient', 'Start with conven-, as in convention.'],
+    ['guarantee', 'garantee', 'Begin with gua and end with tee.'],
+    ['rhythm', 'rythm', 'Write an h after the r and another after the t.']
+  ]]
+];
+
+const course = syllabus.map(([id, title, icon, colour, description, entries]) => ({
+  id, title, icon, colour, description,
+  words: entries.map(([correct, error, tip], index) => ({ id: id + '-' + index, correct, error, tip }))
+}));
+
+'use strict';
+
+const paths = {
+  brand: '<path d="m3 7 4 11 5-9 5 9 4-11"/>',
+  map: '<path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21V5.5ZM9 3v15.5m6-13V21"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  bar: '<path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/>',
+  settings: '<path d="m10 3-.8 2.5-2 .9-2.5-.6-2 3.4 1.8 1.9v2l-1.8 1.8 2 3.4 2.5-.6 2 .9.8 2.4h4l.8-2.4 2-.9 2.5.6 2-3.4-1.8-1.8v-2l1.8-1.9-2-3.4-2.5.6-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-3-1.8-5.7-4-7-.2 2-1 3-2 3 0-3-1.2-6-4-9 .7 3.2-.1 5.2-1.5 7C5.7 11 5 13 5 15c0 4 3 7 7 7Z"/><path d="M10 19c-.8-1.7.3-3.4 2-4.5 1.6 1.4 2.6 3.1 2 4.5"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  play: '<path d="m8 5 12 7-12 7V5Z"/>',
+  headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2m-16 0a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2v-3Zm16 0a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2v-3Z"/>',
+  spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/>',
+  shuffle: '<path d="M3 7c5 0 6 10 13 10h5m-4-4 4 4-4 4M3 17c2 0 3-1 4-3m5-4c1-2 3-3 5-3h4m-4-4 4 4-4 4"/>',
+  eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+  pencil: '<path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+  brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18m-9 0v3"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  restart: '<path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>'
+};
+
+const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
+const tile = (name, colour = '') => '<span class="tile-icon ' + colour + '">' + icon(name) + '</span>';
+const main = document.querySelector('#main');
+const modal = document.querySelector('#modal');
+const toast = document.querySelector('#toast');
+const storageKey = 'wordstride-spelling-v1';
+const words = course.flatMap(unit => unit.words);
+const labels = { learn: 'Learn', review: 'Review', progress: 'Progress' };
+const audioAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let session;
+let previousFocus;
+let toastTimer;
+
+function blankProgress() {
+  return { xp: 0, correct: 0, attempts: 0, completed: {}, review: {}, days: {}, goal: 30, voice: 'en-GB', sounds: true };
+}
+
+const melodies = {
+  correct: [659, 880],
+  incorrect: [294, 247],
+  finish: [523, 659, 784, 1047]
+};
+let soundContext;
+
+async function playEffect(name) {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!progress.sounds || !Audio) return;
+  try {
+    soundContext ??= new Audio();
+    if (soundContext.state !== 'running') await soundContext.resume();
+    if (!progress.sounds) return;
+    const start = soundContext.currentTime;
+    melodies[name].forEach((frequency, index) => {
+      const time = start + index * 0.095;
+      const oscillator = soundContext.createOscillator();
+      const volume = soundContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      volume.gain.setValueAtTime(0.0001, time);
+      volume.gain.exponentialRampToValueAtTime(0.12, time + 0.012);
+      volume.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+      oscillator.connect(volume);
+      volume.connect(soundContext.destination);
+      oscillator.onended = () => { oscillator.disconnect(); volume.disconnect(); };
+      oscillator.start(time);
+      oscillator.stop(time + 0.17);
+    });
+  } catch {
+    // Audio may be unavailable even when the browser exposes AudioContext.
+  }
+}
+
+function loadProgress() {
+  try {
+    return { ...blankProgress(), ...JSON.parse(localStorage.getItem(storageKey)) };
+  } catch {
+    return blankProgress();
+  }
+}
+
+let progress = loadProgress();
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  } catch {
+    notify('Progress could not be saved in this browser.');
+  }
+}
+
+function dayKey(offset = 0) {
+  const day = new Date();
+  day.setDate(day.getDate() + offset);
+  return [day.getFullYear(), day.getMonth() + 1, day.getDate()].join('-');
+}
+
+function streak() {
+  let length = 0;
+  const start = progress.days[dayKey()] ? 0 : -1;
+  while (progress.days[dayKey(start - length)]) length++;
+  return length;
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.hidden = false;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
+}
+
+function week() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const offset = index - 6;
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    const active = Boolean(progress.days[dayKey(offset)]);
+    const day = new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date);
+    return '<span class="day ' + (active ? 'on' : '') + '" aria-label="' + day + (active ? ', practised' : ', no practice') + '"><span aria-hidden="true">' + day[0] + '</span><b aria-hidden="true">' + (active ? icon('check') : '·') + '</b></span>';
+  }).join('');
+}
+
+function button(label, action, style = '', iconName = '', id = '') {
+  return '<button type="button" class="button ' + style + '" data-action="' + action + '" data-id="' + id + '">' + (iconName ? icon(iconName) : '') + label + '</button>';
+}
+
+function learnPage() {
+  const next = course.find(unit => progress.completed[unit.id] === undefined);
+  const completed = Object.keys(progress.completed).length;
+  const today = progress.days[dayKey()] || 0;
+  const misses = Object.keys(progress.review).length;
+  const headline = next ? 'Make every<br>letter count.' : 'Keep your<br>skills sharp.';
+  const heroText = next ? 'Spot the mistakes hiding in everyday English and learn how to fix them.' : 'You’ve finished the course. Try a mixed challenge or revisit a spelling pattern.';
+  return `<div class="dashboard"><div class="dash-main">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">${icon('spark')} English spelling</p>
+        <h1>${headline}</h1><p>${heroText}</p>
+        ${next ? button(completed ? 'Continue learning' : 'Start learning', 'lesson', 'lime', 'play', next.id) : button('Mixed challenge', 'mixed', 'lime', 'shuffle')}
+      </div>
+      <div class="hero-art" aria-hidden="true"><span class="art-orbit"></span><span class="art-tile tile-a">Aa</span><span class="art-tile tile-b">${icon('check')}</span><span class="art-spark">✦</span><span class="art-dot">✧</span></div>
+    </section>
+    <section aria-labelledby="path-title"><div class="section-title"><h2 id="path-title">Learning path</h2><p>${completed} of ${course.length} lessons complete</p></div>
+      <div class="unit-grid">${course.map(unit => {
+        const done = progress.completed[unit.id] !== undefined;
+        return `<button type="button" class="card unit" data-action="lesson" data-id="${unit.id}">${tile(unit.icon, unit.colour)}<span><strong>${unit.title}</strong><small>${unit.description}</small></span><span class="unit-state" ${done ? 'aria-label="Completed"' : 'aria-hidden="true"'}>${icon(done ? 'check' : 'play')}</span></button>`;
+      }).join('')}</div>
+    </section>
+  </div><aside class="rail" aria-label="Your learning activity">
+    <section class="card rail-card"><h2 class="rail-title">${tile('target')} Daily goal</h2><p class="goal-number"><strong>${today}</strong> / ${progress.goal} XP</p><progress class="meter" aria-label="Daily XP goal" max="${progress.goal}" value="${today}"></progress><p>${today >= progress.goal ? 'Goal reached for today.' : 'Finish a lesson to earn XP.'}</p></section>
+    <section class="card rail-card"><h2 class="rail-title">${tile('flame', 'peach')} ${streak()}-day streak</h2><div class="days">${week()}</div><p>${streak() ? 'Your last seven days of practice.' : 'Practise today to start your streak.'}</p></section>
+    <section class="card rail-card"><h2 class="rail-title">${tile('layers', 'teal')} Review queue</h2><p class="goal-number"><strong>${misses}</strong> ${misses === 1 ? 'word' : 'words'} to revisit</p><a class="text-link" href="#review">Open review</a></section>
+  </aside></div>`;
+}
+
+function reviewPage() {
+  const misses = Object.keys(progress.review).length;
+  return `<header class="page-heading"><h1>Review</h1><p>Practise the words you miss most or try a fresh mix.</p></header>
+    <div class="review-grid">
+      <article class="card review-card">${tile('layers', 'teal')}<h2>Your mistakes</h2><p>${misses ? misses + (misses === 1 ? ' word is' : ' words are') + ' waiting in your queue. Correct them to clear them.' : 'Words you miss in a finished session will appear here.'}</p>
+        ${misses ? button('Review mistakes', 'mistakes') : '<a class="button secondary" href="#learn">Choose a lesson</a>'}</article>
+      <article class="card review-card">${tile('shuffle')}<h2>Mixed challenge</h2><p>Eight words from across the course, with a different mix each time.</p>${button('Start challenge', 'mixed')}</article>
+      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Listen to six words and type what you hear.' : 'Audio practice needs a browser with text-to-speech.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
+    </div>`;
+}
+
+function progressPage() {
+  const accuracy = progress.attempts ? Math.round(progress.correct * 100 / progress.attempts) + '%' : '–';
+  return `<header class="page-heading"><h1>Your progress</h1><p>See how your spelling changes with practice.</p></header>
+    <div class="stats-grid">
+      <article class="card stat">${tile('spark')}<h2>Total XP</h2><strong>${progress.xp}</strong></article>
+      <article class="card stat">${tile('target', 'teal')}<h2>Accuracy</h2><strong>${accuracy}</strong></article>
+      <article class="card stat">${tile('flame', 'peach')}<h2>Day streak</h2><strong>${streak()}</strong></article>
+    </div>
+    <section class="card results"><h2>Best lesson scores</h2><ul>${course.map(unit => {
+      const score = progress.completed[unit.id];
+      return '<li><strong>' + unit.title + '</strong><small>' + (score === undefined ? 'Ready to start' : score + ' / ' + unit.words.length) + '</small></li>';
+    }).join('')}</ul></section>`;
+}
+
+function render() {
+  const requested = location.hash.slice(1);
+  const page = Object.hasOwn(labels, requested) ? requested : 'learn';
+  document.querySelector('#breadcrumb-current').textContent = labels[page];
+  document.querySelector('#top-days').textContent = streak();
+  const notice = document.querySelector('#review-count');
+  notice.textContent = Object.keys(progress.review).length;
+  notice.hidden = notice.textContent === '0';
+  document.querySelectorAll('[data-page]').forEach(link => {
+    if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  main.innerHTML = { learn: learnPage, review: reviewPage, progress: progressPage }[page]();
+}
+
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+function start(mode, id) {
+  const unit = course.find(item => item.id === id);
+  const setup = {
+    lesson: () => ({ title: unit.title, list: shuffle(unit.words) }),
+    mixed: () => ({ title: 'Mixed challenge', list: shuffle(words).slice(0, 8) }),
+    listening: () => ({ title: 'Listen and spell', list: shuffle(words).slice(0, 6) }),
+    mistakes: () => ({
+      title: 'Your mistakes',
+      list: words.filter(word => progress.review[word.id])
+        .sort((a, b) => progress.review[b.id] - progress.review[a.id]).slice(0, 8)
+    })
+  }[mode]();
+  if (!setup.list.length) { closeModal(); return; }
+  const questions = setup.list.map((word, index) => {
+    const format = mode === 'listening' ? 'audio' : ['spot', 'type', 'pick', 'spot'][index % 4];
+    const shown = format === 'spot' && index % 4 === 3 ? word.correct : word.error;
+    const options = format === 'spot' ? ['Correct', 'Incorrect'] : shuffle([word.correct, word.error]);
+    const answer = format === 'spot' ? (shown === word.correct ? 'Correct' : 'Incorrect') : word.correct;
+    return { word, format, shown, options, answer };
+  });
+  session = { mode, id, title: setup.title, questions, index: 0, results: [], answer: '' };
+  showExercise(true);
+}
+
+function setModal(body) {
+  modal.innerHTML = '<div class="modal-inner">' + body + '</div>';
+  if (!modal.open) {
+    previousFocus = document.activeElement;
+    modal.showModal();
+  }
+}
+
+function closeModal() {
+  if (modal.open) modal.close();
+}
+
+const closeButton = '<button type="button" class="icon-button" data-action="close" aria-label="Close">' + icon('close') + '</button>';
+const restartButton = '<button type="button" class="text-link" data-action="restart">' + icon('restart') + ' Restart</button>';
+
+function showExercise(focus = false) {
+  const question = session.questions[session.index];
+  const { word, format, shown, options, answer } = question;
+  const outcome = session.results[session.index];
+  const answered = Boolean(outcome);
+  const title = { spot: 'Is this word spelled correctly?', type: 'Fix the spelling', pick: 'Pick the correct spelling', audio: 'Type the word you hear' }[format];
+  const help = {
+    spot: 'Some words are already right. Look closely before you decide.',
+    type: 'Rewrite the whole word with the letters in the right places.',
+    pick: 'Choose the version you would use in your own writing.',
+    audio: 'You can replay the word as many times as you need.'
+  }[format];
+  const input = format === 'type' || format === 'audio';
+  const visual = format === 'audio'
+    ? button('Play word', 'audio', 'secondary', 'headphones')
+    : format === 'pick' ? '' : '<div class="word-display">' + shown + '</div>';
+  const controls = input
+    ? '<label for="answer-input">Your spelling</label><input id="answer-input" class="answer-input" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"' + (answered ? ' disabled' : '') + '>'
+    : '<div class="answer-grid">' + options.map(option => {
+      let style = '';
+      if (answered && option === answer) style = 'correct';
+      else if (answered && option === session.answer) style = 'wrong';
+      return '<button type="button" class="answer ' + style + '" data-action="choose" data-id="' + option + '" aria-pressed="' + (option === session.answer) + '"' + (answered ? ' disabled' : '') + '>' + option + '</button>';
+    }).join('') + '</div>';
+  const feedback = answered ? '<div role="status" class="feedback ' + (outcome.correct ? '' : 'wrong') + '"><strong>' + (outcome.correct ? 'That’s right!' : 'Keep practising.') + ' Correct spelling: ' + word.correct + '.</strong><p>' + word.tip + '</p></div>' : '';
+  setModal(`<div class="lesson-header">${closeButton}<progress class="meter" max="${session.questions.length}" value="${session.index + Number(answered)}" aria-label="Exercise progress"></progress>
+    <small>${session.index + 1} / ${session.questions.length}</small></div>
+    <div class="exercise"><h2 id="modal-title" tabindex="-1">${title}</h2><p>${help}</p>${visual}</div>
+    <form id="exercise-form">${controls}${feedback}<div class="modal-actions">${restartButton}<button type="submit" class="button"${!answered && !session.answer.trim() ? ' disabled' : ''}>${answered ? (session.index + 1 === session.questions.length ? 'See results' : 'Continue') : 'Check answer'}</button></div></form>`);
+  if (input) document.querySelector('#answer-input').value = session.answer;
+  if (focus) document.querySelector(answered ? '[type="submit"]' : '#modal-title').focus();
+}
+
+function submitExercise() {
+  if (session.results[session.index]) {
+    if (session.index === session.questions.length - 1) { complete(); return; }
+    session.index++;
+    session.answer = '';
+    showExercise(true);
+    return;
+  }
+  if (!session.answer.trim()) return;
+  const question = session.questions[session.index];
+  const correct = session.answer.trim().toLowerCase() === question.answer.toLowerCase();
+  session.results.push({ word: question.word, correct });
+  playEffect(correct ? 'correct' : 'incorrect');
+  showExercise(true);
+}
+
+function complete() {
+  const total = session.questions.length;
+  const correct = session.results.filter(result => result.correct).length;
+  const xp = 5 + correct * 5;
+  playEffect('finish');
+  progress.xp += xp;
+  progress.attempts += total;
+  progress.correct += correct;
+  progress.days[dayKey()] = (progress.days[dayKey()] || 0) + xp;
+  if (session.mode === 'lesson') progress.completed[session.id] = Math.max(correct, progress.completed[session.id] ?? 0);
+  session.results.forEach(result => {
+    const id = result.word.id;
+    if (!result.correct) progress.review[id] = (progress.review[id] || 0) + 1;
+    else if (session.mode === 'mistakes') delete progress.review[id];
+  });
+  saveProgress();
+  render();
+  setModal(`<div class="modal-head"><span></span>${closeButton}</div><div class="summary">${tile('star', 'peach')}
+    <h2 id="modal-title" tabindex="-1">${correct === total ? 'Perfect round!' : 'Practice complete'}</h2>
+    <div class="score">${correct} / ${total}</div><p>${session.title} · +${xp} XP</p>
+    <p>${correct === total ? 'Every answer was correct.' : 'Your missed words are ready to review.'}</p></div>
+    <div class="modal-actions">${button('Play again', 'restart', 'secondary', 'restart')}${button('Done', 'close')}</div>`);
+  document.querySelector('#modal-title').focus();
+}
+
+function settings() {
+  setModal(`<div class="modal-head"><h2 id="modal-title">Settings</h2>${closeButton}</div>
+    <div class="settings-row"><label for="sounds">Sound effects</label><input id="sounds" type="checkbox" ${progress.sounds ? 'checked' : ''}></div>
+    <div class="settings-row"><label for="goal">Daily XP goal</label><select id="goal">
+    ${[20, 30, 50, 80].map(xp => '<option value="' + xp + '"' + (progress.goal === xp ? ' selected' : '') + '>' + xp + ' XP</option>').join('')}</select></div>
+    <div class="settings-row"><label for="voice">Audio accent</label><select id="voice"><option value="en-GB"${progress.voice === 'en-GB' ? ' selected' : ''}>British English</option><option value="en-US"${progress.voice === 'en-US' ? ' selected' : ''}>American English</option></select></div>
+    <p>Your progress is saved in this browser.</p><div class="modal-actions end">${button('Done', 'close')}</div>`);
+}
+
+document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
+window.addEventListener('hashchange', render);
+modal.addEventListener('close', () => {
+  if (audioAvailable) speechSynthesis.cancel();
+  session = undefined;
+  if (previousFocus?.isConnected) previousFocus.focus();
+  else document.querySelector('[aria-current="page"]').focus();
+});
+
+modal.addEventListener('submit', event => {
+  event.preventDefault();
+  submitExercise();
+});
+
+modal.addEventListener('input', event => {
+  if (event.target.id !== 'answer-input') return;
+  session.answer = event.target.value;
+  modal.querySelector('[type="submit"]').disabled = !session.answer.trim();
+});
+
+modal.addEventListener('change', event => {
+  if (event.target.id === 'goal') progress.goal = Number(event.target.value);
+  if (event.target.id === 'sounds') {
+    progress.sounds = event.target.checked;
+    if (progress.sounds) playEffect('correct');
+  }
+  if (event.target.id === 'voice') progress.voice = event.target.value;
+  saveProgress();
+  render();
+});
+
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-action]');
+  if (!control) return;
+  const { action, id } = control.dataset;
+  switch (action) {
+    case 'lesson': case 'mixed': case 'mistakes': case 'listening':
+      start(action, id);
+      break;
+    case 'close':
+      closeModal();
+      break;
+    case 'restart':
+      // Reuse the exact round so learners can compare attempts.
+      session = { ...session, index: 0, results: [], answer: '' };
+      showExercise(true);
+      break;
+    case 'choose': {
+      session.answer = id;
+      modal.querySelectorAll('.answer').forEach(answer => answer.setAttribute('aria-pressed', String(answer === control)));
+      modal.querySelector('[type="submit"]').disabled = false;
+      break;
+    }
+    case 'audio': {
+      const word = session.questions[session.index].word.correct;
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = progress.voice;
+      utterance.rate = .82;
+      utterance.onerror = event => {
+        if (event.error !== 'interrupted' && event.error !== 'canceled') notify('This device could not play the word. Try another voice or mode.');
+      };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+      break;
+    }
+    case 'settings':
+      settings();
+      break;
+  }
+});
+
+render();
+
+</script>
+</body>
+</html>
