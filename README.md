@@ -1,0 +1,36 @@
+# Wordstride
+
+Wordstride helps learners spot and correct common English spelling errors. It uses
+British English spelling and offers British and American voices for dictation,
+depending on the browser and the voices installed on the device.
+
+## Run locally
+
+Open `dist/index.html` in a modern browser, or serve the project with Python:
+
+```sh
+python -m http.server 8765 --directory dist
+```
+
+Then open http://localhost:8765.
+
+## How it works
+
+- **Learn** offers six lessons on common spelling patterns. Learners identify
+  correct and incorrect forms, rewrite misspelled words and choose between options.
+- **Review** offers a mixed challenge, dictation and a queue based on mistakes.
+- **Progress** shows accuracy, XP, streaks and the best score for each lesson.
+- **Restart** resets the current round without losing earlier results.
+
+Progress is saved in browser storage when the learner finishes a round. A correct
+answer in the mistakes queue clears that word. Audio uses browser speech synthesis.
+The app has no package installation step or back-end dependency.
+
+## Source
+
+| File | Purpose |
+| --- | --- |
+| `dist/index.html` | Page structure and navigation |
+| `dist/style.css` | Layout, responsive styles and visual states |
+| `dist/course.js` | Lesson data, sample misspellings and memory cues |
+| `dist/app.js` | Exercises, feedback, scoring, review and storage |
