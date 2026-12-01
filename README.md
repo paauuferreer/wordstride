@@ -1,8 +1,9 @@
 # Wordstride
 
 Wordstride helps learners spot and correct common English spelling errors. It uses
-British English spelling and offers British and American voices for dictation,
-depending on the browser and the voices installed on the device.
+British English spelling and uses pronunciation recordings from the
+[Free Dictionary API](https://dictionaryapi.dev/). Dictation requires internet
+access and prefers recordings in the selected accent when available.
 
 ## Run locally
 
@@ -23,7 +24,7 @@ Then open http://localhost:8765.
 - **Restart** resets the current round without losing earlier results.
 
 Progress is saved in browser storage when the learner finishes a round. A correct
-answer in the mistakes queue clears that word. Audio uses browser speech synthesis.
+answer in the mistakes queue clears that word.
 The standalone app has no package installation step or back-end dependency.
 
 ## Database-backed progress

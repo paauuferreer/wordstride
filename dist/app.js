@@ -33,10 +33,9 @@ const profileKey = 'wordstride-profile-v1';
 let profileBusy = false;
 const words = course.flatMap(unit => unit.words);
 const labels = { learn: 'Learn', review: 'Review', progress: 'Progress' };
-const audioAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-const voiceKey = 'wordstride-listening-voice';
-let preferredVoice;
-try { preferredVoice = localStorage.getItem(voiceKey); } catch { preferredVoice = null; }
+const audioAvailable = typeof Audio === 'function';
+const recordings = new Map();
+let activeRecording;
 let session;
 let previousFocus;
 let toastTimer;
@@ -169,7 +168,7 @@ function reviewPage() {
       <article class="card review-card">${tile('layers', 'teal')}<h2>Your mistakes</h2><p>${misses ? misses + (misses === 1 ? ' word is' : ' words are') + ' waiting in your queue. Correct them to clear them.' : 'Words you miss in a finished session will appear here.'}</p>
         ${misses ? button('Review mistakes', 'mistakes') : '<a class="button secondary" href="#learn">Choose a lesson</a>'}</article>
       <article class="card review-card">${tile('shuffle')}<h2>Mixed challenge</h2><p>Eight words from across the course, with a different mix each time.</p>${button('Start challenge', 'mixed')}</article>
-      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Listen to six words and type what you hear.' : 'Audio practice needs a browser with text-to-speech.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
+      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Spell words from dictionary recordings. Internet access required.' : 'Audio playback is unavailable in this browser.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
     </div>`;
 }
 
@@ -211,12 +210,12 @@ function shuffle(items) {
   return result;
 }
 
-function start(mode, id) {
+function start(mode, id, listeningWords = []) {
   const unit = course.find(item => item.id === id);
   const setup = {
     lesson: () => ({ title: unit.title, list: shuffle(unit.words) }),
     mixed: () => ({ title: 'Mixed challenge', list: shuffle(words).slice(0, 8) }),
-    listening: () => ({ title: 'Listen and spell', list: shuffle(words).slice(0, 6) }),
+    listening: () => ({ title: 'Listen and spell', list: listeningWords }),
     mistakes: () => ({
       title: 'Your mistakes',
       list: words.filter(word => progress.review[word.id])
@@ -284,6 +283,7 @@ function showExercise(focus = false) {
 }
 
 function submitExercise() {
+  activeRecording?.pause();
   if (session.results[session.index]) {
     if (session.index === session.questions.length - 1) { complete(); return; }
     session.index++;
@@ -330,11 +330,10 @@ function settings() {
     <div class="settings-row"><label for="goal">Daily XP goal</label><select id="goal">
     ${[20, 30, 50, 80].map(xp => '<option value="' + xp + '"' + (progress.goal === xp ? ' selected' : '') + '>' + xp + ' XP</option>').join('')}</select></div>
     <div class="settings-row"><label for="voice">Audio accent</label><select id="voice"><option value="en-GB"${progress.voice === 'en-GB' ? ' selected' : ''}>British English</option><option value="en-US"${progress.voice === 'en-US' ? ' selected' : ''}>American English</option></select></div>
-    ${audioAvailable ? '<div class="settings-row"><label for="listening-voice">Listening voice</label><select id="listening-voice"></select></div>' + button('Preview voice', 'preview-voice', 'secondary', 'headphones') : ''}
+    ${audioAvailable ? button('Preview recording', 'preview-voice', 'secondary', 'headphones') + '<p>Pronunciation audio from <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a>.</p>' : ''}
     <p>Your progress is saved in this browser.</p>
     ${location.protocol === 'file:' ? '' : '<div id="profile-settings"></div>'}
     <div class="modal-actions end">${button('Done', 'close')}</div>`);
-  refreshVoiceOptions();
   const section = document.querySelector('#profile-settings');
   if (!section) return;
   section.textContent = 'Checking online progress…';
@@ -355,35 +354,50 @@ function settings() {
   }).catch(() => { if (section.isConnected) section.textContent = 'Online progress is unavailable on this site.'; });
 }
 
-function listeningVoices() {
-  const accent = progress.voice.toLowerCase();
-  const quality = voice => /natural|neural|premium|enhanced/i.test(voice.name) ? 2 : voice.localService ? 0 : 1;
-  return speechSynthesis.getVoices().filter(voice => /^en(?:[-_]|$)/i.test(voice.lang))
-    .sort((a, b) => Number(b.lang.toLowerCase() === accent) - Number(a.lang.toLowerCase() === accent) ||
-      quality(b) - quality(a));
+async function recordingFor(text, accent) {
+  const key = accent + ':' + text.toLowerCase();
+  if (recordings.has(key)) return recordings.get(key);
+  const response = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' +
+    encodeURIComponent(text.toLowerCase()), { signal: AbortSignal.timeout(6000), credentials: 'omit' });
+  if (!response.ok) return null;
+  const entries = await response.json();
+  const urls = entries.flatMap(entry => entry.phonetics || [])
+    .map(phonetic => phonetic.audio || '')
+    .map(url => url.startsWith('//') ? 'https:' + url : url)
+    .filter(url => url.startsWith('https://'));
+  const dialect = accent === 'en-GB' ? /[-_](?:uk|gb)(?:[-_.]|$)/i : /[-_]us(?:[-_.]|$)/i;
+  const chosen = urls.find(url => dialect.test(url)) || urls[0] || null;
+  recordings.set(key, chosen);
+  return chosen;
 }
 
-function refreshVoiceOptions() {
-  const select = modal.querySelector('#listening-voice');
-  if (!select) return;
-  const voices = listeningVoices();
-  select.replaceChildren(new Option('Automatic', ''));
-  voices.forEach(voice => select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI)));
-  select.value = voices.some(voice => voice.voiceURI === preferredVoice) ? preferredVoice : '';
+async function startListening() {
+  const accent = progress.voice;
+  setModal(`<div class="modal-head"><h2 id="modal-title">Listen and spell</h2>${closeButton}</div>
+    <p id="recording-status" role="status">Finding pronunciation recordings…</p>`);
+  const status = modal.querySelector('#recording-status');
+  const candidates = shuffle(words).slice(0, 18);
+  const available = [];
+  for (let index = 0; index < candidates.length && available.length < 6; index += 6) {
+    const batch = await Promise.allSettled(candidates.slice(index, index + 6).map(async word => ({
+      ...word, recording: await recordingFor(word.correct, accent)
+    })));
+    if (!status.isConnected || !modal.open) return;
+    for (const result of batch) {
+      if (result.status === 'fulfilled' && result.value.recording) available.push(result.value);
+    }
+    if (batch.every(result => result.status === 'rejected')) break;
+  }
+  if (available.length) start('listening', undefined, available.slice(0, 6));
+  else status.textContent = 'No recordings could be loaded. Check your internet connection and try again.';
 }
 
-function speakListening(text) {
-  const voices = listeningVoices();
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voice = voices.find(voice => voice.voiceURI === preferredVoice) || voices[0];
-  if (voice) utterance.voice = voice;
-  utterance.lang = voice?.lang || progress.voice;
-  utterance.rate = 0.96;
-  utterance.onerror = event => {
-    if (event.error !== 'interrupted' && event.error !== 'canceled') notify('This device could not play the word. Try another voice in Settings.');
-  };
-  speechSynthesis.cancel();
-  speechSynthesis.speak(utterance);
+function playRecording(url) {
+  activeRecording?.pause();
+  activeRecording = new Audio(url);
+  activeRecording.play().catch(error => {
+    if (error.name !== 'AbortError') notify('The recording could not be played. Try again.');
+  });
 }
 
 function readProfile() {
@@ -439,9 +453,8 @@ async function manageProfile(action) {
 
 document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
 window.addEventListener('hashchange', render);
-if (audioAvailable) speechSynthesis.addEventListener('voiceschanged', refreshVoiceOptions);
 modal.addEventListener('close', () => {
-  if (audioAvailable) speechSynthesis.cancel();
+  activeRecording?.pause();
   session = undefined;
   if (previousFocus?.isConnected) previousFocus.focus();
   else document.querySelector('[aria-current="page"]').focus();
@@ -466,13 +479,6 @@ modal.addEventListener('change', event => {
   }
   if (event.target.id === 'voice') {
     progress.voice = event.target.value;
-    preferredVoice = null;
-    try { localStorage.removeItem(voiceKey); } catch { /* Device storage may be unavailable. */ }
-    refreshVoiceOptions();
-  }
-  if (event.target.id === 'listening-voice') {
-    preferredVoice = event.target.value;
-    try { localStorage.setItem(voiceKey, preferredVoice); } catch { /* The voice still applies to this session. */ }
   }
   saveProgress();
   render();
@@ -483,8 +489,11 @@ document.addEventListener('click', event => {
   if (!control) return;
   const { action, id } = control.dataset;
   switch (action) {
-    case 'lesson': case 'mixed': case 'mistakes': case 'listening':
+    case 'lesson': case 'mixed': case 'mistakes':
       start(action, id);
+      break;
+    case 'listening':
+      startListening();
       break;
     case 'close':
       closeModal();
@@ -501,10 +510,13 @@ document.addEventListener('click', event => {
       break;
     }
     case 'audio':
-      speakListening(session.questions[session.index].word.correct);
+      playRecording(session.questions[session.index].word.recording);
       break;
     case 'preview-voice':
-      speakListening('Listen closely, then spell the word you hear.');
+      recordingFor('hello', progress.voice).then(url => {
+        if (url && control.isConnected && modal.open) playRecording(url);
+        else if (!url) notify('No preview recording is available.');
+      }).catch(() => notify('The recording service is unavailable.'));
       break;
     case 'settings':
       settings();
