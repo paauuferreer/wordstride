@@ -34,6 +34,9 @@ let profileBusy = false;
 const words = course.flatMap(unit => unit.words);
 const labels = { learn: 'Learn', review: 'Review', progress: 'Progress' };
 const audioAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const voiceKey = 'wordstride-listening-voice';
+let preferredVoice;
+try { preferredVoice = localStorage.getItem(voiceKey); } catch { preferredVoice = null; }
 let session;
 let previousFocus;
 let toastTimer;
@@ -327,9 +330,11 @@ function settings() {
     <div class="settings-row"><label for="goal">Daily XP goal</label><select id="goal">
     ${[20, 30, 50, 80].map(xp => '<option value="' + xp + '"' + (progress.goal === xp ? ' selected' : '') + '>' + xp + ' XP</option>').join('')}</select></div>
     <div class="settings-row"><label for="voice">Audio accent</label><select id="voice"><option value="en-GB"${progress.voice === 'en-GB' ? ' selected' : ''}>British English</option><option value="en-US"${progress.voice === 'en-US' ? ' selected' : ''}>American English</option></select></div>
+    ${audioAvailable ? '<div class="settings-row"><label for="listening-voice">Listening voice</label><select id="listening-voice"></select></div>' + button('Preview voice', 'preview-voice', 'secondary', 'headphones') : ''}
     <p>Your progress is saved in this browser.</p>
     ${location.protocol === 'file:' ? '' : '<div id="profile-settings"></div>'}
     <div class="modal-actions end">${button('Done', 'close')}</div>`);
+  refreshVoiceOptions();
   const section = document.querySelector('#profile-settings');
   if (!section) return;
   section.textContent = 'Checking online progress…';
@@ -348,6 +353,37 @@ function settings() {
       <p role="status" id="profile-status"></p>`;
     if (profile) section.querySelector('#profile-code').value = profile.code;
   }).catch(() => { if (section.isConnected) section.textContent = 'Online progress is unavailable on this site.'; });
+}
+
+function listeningVoices() {
+  const accent = progress.voice.toLowerCase();
+  const quality = voice => /natural|neural|premium|enhanced/i.test(voice.name) ? 2 : voice.localService ? 0 : 1;
+  return speechSynthesis.getVoices().filter(voice => /^en(?:[-_]|$)/i.test(voice.lang))
+    .sort((a, b) => Number(b.lang.toLowerCase() === accent) - Number(a.lang.toLowerCase() === accent) ||
+      quality(b) - quality(a));
+}
+
+function refreshVoiceOptions() {
+  const select = modal.querySelector('#listening-voice');
+  if (!select) return;
+  const voices = listeningVoices();
+  select.replaceChildren(new Option('Automatic', ''));
+  voices.forEach(voice => select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI)));
+  select.value = voices.some(voice => voice.voiceURI === preferredVoice) ? preferredVoice : '';
+}
+
+function speakListening(text) {
+  const voices = listeningVoices();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = voices.find(voice => voice.voiceURI === preferredVoice) || voices[0];
+  if (voice) utterance.voice = voice;
+  utterance.lang = voice?.lang || progress.voice;
+  utterance.rate = 0.96;
+  utterance.onerror = event => {
+    if (event.error !== 'interrupted' && event.error !== 'canceled') notify('This device could not play the word. Try another voice in Settings.');
+  };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
 }
 
 function readProfile() {
@@ -403,6 +439,7 @@ async function manageProfile(action) {
 
 document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
 window.addEventListener('hashchange', render);
+if (audioAvailable) speechSynthesis.addEventListener('voiceschanged', refreshVoiceOptions);
 modal.addEventListener('close', () => {
   if (audioAvailable) speechSynthesis.cancel();
   session = undefined;
@@ -427,7 +464,16 @@ modal.addEventListener('change', event => {
     progress.sounds = event.target.checked;
     if (progress.sounds) playEffect('correct');
   }
-  if (event.target.id === 'voice') progress.voice = event.target.value;
+  if (event.target.id === 'voice') {
+    progress.voice = event.target.value;
+    preferredVoice = null;
+    try { localStorage.removeItem(voiceKey); } catch { /* Device storage may be unavailable. */ }
+    refreshVoiceOptions();
+  }
+  if (event.target.id === 'listening-voice') {
+    preferredVoice = event.target.value;
+    try { localStorage.setItem(voiceKey, preferredVoice); } catch { /* The voice still applies to this session. */ }
+  }
   saveProgress();
   render();
 });
@@ -454,18 +500,12 @@ document.addEventListener('click', event => {
       modal.querySelector('[type="submit"]').disabled = false;
       break;
     }
-    case 'audio': {
-      const word = session.questions[session.index].word.correct;
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = progress.voice;
-      utterance.rate = .82;
-      utterance.onerror = event => {
-        if (event.error !== 'interrupted' && event.error !== 'canceled') notify('This device could not play the word. Try another voice or mode.');
-      };
-      speechSynthesis.cancel();
-      speechSynthesis.speak(utterance);
+    case 'audio':
+      speakListening(session.questions[session.index].word.correct);
       break;
-    }
+    case 'preview-voice':
+      speakListening('Listen closely, then spell the word you hear.');
+      break;
     case 'settings':
       settings();
       break;
