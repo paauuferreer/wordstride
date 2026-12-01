@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Spot common English spelling mistakes, learn the patterns and practise the words you miss.">
+  <title>Wordstride · English Spelling</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="course.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Sidebar">
+      <a class="brand" href="#learn"><span class="brand-icon" data-icon="brand"></span><span>wordstride<span class="brand-dot">.</span></span></a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#learn" data-page="learn"><span data-icon="map"></span><span>Learn</span></a>
+        <a href="#review" data-page="review"><span data-icon="layers"></span><span>Review</span><span id="review-count" class="nav-count" hidden></span></a>
+        <a href="#progress" data-page="progress"><span data-icon="bar"></span><span>Progress</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button type="button" class="settings-link" data-action="settings"><span data-icon="settings"></span><span>Settings</span></button>
+        <div class="course-id"><span class="course-avatar">EN</span><span><strong>English spelling</strong><small>British English</small></span></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span data-icon="globe"></span><span>English spelling</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="breadcrumb-current">Learn</strong></div>
+        <a class="top-streak" href="#progress"><span data-icon="flame"></span><strong id="top-days">0</strong><span>day streak</span></a>
+      </header>
+      <main id="main"></main>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
