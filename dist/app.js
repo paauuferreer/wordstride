@@ -29,6 +29,8 @@ const main = document.querySelector('#main');
 const modal = document.querySelector('#modal');
 const toast = document.querySelector('#toast');
 const storageKey = 'wordstride-spelling-v1';
+const profileKey = 'wordstride-profile-v1';
+let profileBusy = false;
 const words = course.flatMap(unit => unit.words);
 const labels = { learn: 'Learn', review: 'Review', progress: 'Progress' };
 const audioAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -325,7 +327,78 @@ function settings() {
     <div class="settings-row"><label for="goal">Daily XP goal</label><select id="goal">
     ${[20, 30, 50, 80].map(xp => '<option value="' + xp + '"' + (progress.goal === xp ? ' selected' : '') + '>' + xp + ' XP</option>').join('')}</select></div>
     <div class="settings-row"><label for="voice">Audio accent</label><select id="voice"><option value="en-GB"${progress.voice === 'en-GB' ? ' selected' : ''}>British English</option><option value="en-US"${progress.voice === 'en-US' ? ' selected' : ''}>American English</option></select></div>
-    <p>Your progress is saved in this browser.</p><div class="modal-actions end">${button('Done', 'close')}</div>`);
+    <p>Your progress is saved in this browser.</p>
+    ${location.protocol === 'file:' ? '' : '<div id="profile-settings"></div>'}
+    <div class="modal-actions end">${button('Done', 'close')}</div>`);
+  const section = document.querySelector('#profile-settings');
+  if (!section) return;
+  section.textContent = 'Checking online progress…';
+  profileRequest('GET').then(result => {
+    if (!section.isConnected) return;
+    if (!result.available) throw new Error();
+    const profile = readProfile();
+    section.innerHTML = `<hr><h3>Progress profile</h3>
+      <p>Save a copy online and use its private code to open it on another device.</p>
+      ${profile ? '<label for="profile-code">Your private code</label><input id="profile-code" class="answer-input" readonly>' : button('Create profile and save', 'profile-create', 'secondary')}
+      ${profile ? button('Save progress online', 'profile-save', 'secondary') + ' ' + button('Load latest saved progress', 'profile-load', 'secondary') : ''}
+      <label for="restore-code">Open a different profile</label>
+      <input id="restore-code" class="answer-input" maxlength="24" autocomplete="off" spellcheck="false">
+      <p>Opening a profile replaces this browser’s current progress.</p>
+      ${button('Open profile', 'profile-restore', 'secondary')}
+      <p role="status" id="profile-status"></p>`;
+    if (profile) section.querySelector('#profile-code').value = profile.code;
+  }).catch(() => { if (section.isConnected) section.textContent = 'Online progress is unavailable on this site.'; });
+}
+
+function readProfile() {
+  try { return JSON.parse(localStorage.getItem(profileKey)); }
+  catch { return null; }
+}
+
+async function profileRequest(method, code, body) {
+  const headers = { Accept: 'application/json' };
+  if (code) headers.Authorization = 'Bearer ' + code;
+  if (body) headers['Content-Type'] = 'application/json';
+  const response = await fetch('/api/progress', { method, headers, body: body && JSON.stringify(body), cache: 'no-store' });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Could not reach online progress.');
+  return result;
+}
+
+async function manageProfile(action) {
+  const status = document.querySelector('#profile-status');
+  if (!status || profileBusy) return;
+  profileBusy = true;
+  const current = readProfile();
+  status.textContent = 'Working…';
+  try {
+    if (action === 'profile-create') {
+      const profile = await profileRequest('POST', null, { progress });
+      localStorage.setItem(profileKey, JSON.stringify(profile));
+      if (status.isConnected) settings();
+      return;
+    }
+    if (action === 'profile-save') {
+      const result = await profileRequest('PUT', current.code, { progress, revision: current.revision });
+      localStorage.setItem(profileKey, JSON.stringify({ code: current.code, revision: result.revision }));
+      status.textContent = 'Progress saved online.';
+      return;
+    }
+    const code = action === 'profile-load' ? current.code : document.querySelector('#restore-code').value.trim();
+    if (!/^[A-Za-z0-9_-]{24}$/.test(code)) throw new Error('Enter the 24-character profile code.');
+    const result = await profileRequest('GET', code);
+    if (!status.isConnected) return;
+    localStorage.setItem(profileKey, JSON.stringify({ code, revision: result.revision }));
+    progress = result.progress;
+    saveProgress();
+    render();
+    settings();
+    notify('Online progress loaded.');
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    profileBusy = false;
+  }
 }
 
 document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
@@ -395,6 +468,9 @@ document.addEventListener('click', event => {
     }
     case 'settings':
       settings();
+      break;
+    case 'profile-create': case 'profile-save': case 'profile-load': case 'profile-restore':
+      manageProfile(action);
       break;
   }
 });

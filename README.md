@@ -24,7 +24,20 @@ Then open http://localhost:8765.
 
 Progress is saved in browser storage when the learner finishes a round. A correct
 answer in the mistakes queue clears that word. Audio uses browser speech synthesis.
-The app has no package installation step or back-end dependency.
+The standalone app has no package installation step or back-end dependency.
+
+## Database-backed progress
+
+Run `node server.mjs` from the project directory with Node.js 24 and open
+http://localhost:8080. The server stores private progress profiles in SQLite.
+Set `WORDSTRIDE_DB` to a persistent file path and `PORT` to override the port.
+Use HTTPS in production.
+
+In **Settings → Progress profile**, create a profile to save the current
+progress and receive a private code. Use **Save progress online** after practice
+and **Open profile** on another device. Opening a profile replaces the browser's
+local progress. The server stores spelling results and settings without asking
+for a name or email. Keep the code private and save it somewhere safe.
 
 ## Source
 
