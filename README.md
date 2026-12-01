@@ -1,9 +1,8 @@
 # Wordstride
 
 Wordstride helps learners spot and correct common English spelling errors. It uses
-British English spelling and uses pronunciation recordings from the
-[Free Dictionary API](https://dictionaryapi.dev/). Dictation requires internet
-access and prefers recordings in the selected accent when available.
+British English spelling and uses American English pronunciation recordings from Wikimedia Commons. Dictation
+requires internet access. Recording credits are available in Settings.
 
 ## Run locally
 

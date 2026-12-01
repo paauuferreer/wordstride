@@ -344,7 +344,11 @@ let profileBusy = false;
 const words = course.flatMap(unit => unit.words);
 const labels = { learn: 'Learn', review: 'Review', progress: 'Progress' };
 const audioAvailable = typeof Audio === 'function';
-const recordings = new Map();
+const pronunciationFiles = {
+  necessary: '1/15', friend: '8/89', answer: 'b/bb', business: '7/77',
+  privilege: '5/5e', successful: 'f/f5', foreign: '7/7e', February: '9/92',
+  grammar: 'e/e1', pronunciation: '0/0b', hello: '5/52'
+};
 let activeRecording;
 let session;
 let previousFocus;
@@ -478,7 +482,7 @@ function reviewPage() {
       <article class="card review-card">${tile('layers', 'teal')}<h2>Your mistakes</h2><p>${misses ? misses + (misses === 1 ? ' word is' : ' words are') + ' waiting in your queue. Correct them to clear them.' : 'Words you miss in a finished session will appear here.'}</p>
         ${misses ? button('Review mistakes', 'mistakes') : '<a class="button secondary" href="#learn">Choose a lesson</a>'}</article>
       <article class="card review-card">${tile('shuffle')}<h2>Mixed challenge</h2><p>Eight words from across the course, with a different mix each time.</p>${button('Start challenge', 'mixed')}</article>
-      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Spell words from dictionary recordings. Internet access required.' : 'Audio playback is unavailable in this browser.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
+      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Spell words from American English recordings. Internet access required.' : 'Audio playback is unavailable in this browser.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
     </div>`;
 }
 
@@ -639,8 +643,7 @@ function settings() {
     <div class="settings-row"><label for="sounds">Sound effects</label><input id="sounds" type="checkbox" ${progress.sounds ? 'checked' : ''}></div>
     <div class="settings-row"><label for="goal">Daily XP goal</label><select id="goal">
     ${[20, 30, 50, 80].map(xp => '<option value="' + xp + '"' + (progress.goal === xp ? ' selected' : '') + '>' + xp + ' XP</option>').join('')}</select></div>
-    <div class="settings-row"><label for="voice">Audio accent</label><select id="voice"><option value="en-GB"${progress.voice === 'en-GB' ? ' selected' : ''}>British English</option><option value="en-US"${progress.voice === 'en-US' ? ' selected' : ''}>American English</option></select></div>
-    ${audioAvailable ? button('Preview recording', 'preview-voice', 'secondary', 'headphones') + '<p>Pronunciation audio from <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a>.</p>' : ''}
+    ${audioAvailable ? button('Preview recording', 'preview-voice', 'secondary', 'headphones') + '<p>Pronunciation audio from Wikimedia Commons. <a href="#audio-credits" data-action="audio-credits">Recording credits</a>.</p>' : ''}
     <p>Your progress is saved in this browser.</p>
     ${location.protocol === 'file:' ? '' : '<div id="profile-settings"></div>'}
     <div class="modal-actions end">${button('Done', 'close')}</div>`);
@@ -664,42 +667,25 @@ function settings() {
   }).catch(() => { if (section.isConnected) section.textContent = 'Online progress is unavailable on this site.'; });
 }
 
-async function recordingFor(text, accent) {
-  const key = accent + ':' + text.toLowerCase();
-  if (recordings.has(key)) return recordings.get(key);
-  const response = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' +
-    encodeURIComponent(text.toLowerCase()), { signal: AbortSignal.timeout(6000), credentials: 'omit' });
-  if (!response.ok) return null;
-  const entries = await response.json();
-  const urls = entries.flatMap(entry => entry.phonetics || [])
-    .map(phonetic => phonetic.audio || '')
-    .map(url => url.startsWith('//') ? 'https:' + url : url)
-    .filter(url => url.startsWith('https://'));
-  const dialect = accent === 'en-GB' ? /[-_](?:uk|gb)(?:[-_.]|$)/i : /[-_]us(?:[-_.]|$)/i;
-  const chosen = urls.find(url => dialect.test(url)) || urls[0] || null;
-  recordings.set(key, chosen);
-  return chosen;
+function recordingFor(word) {
+  return 'https://upload.wikimedia.org/wikipedia/commons/' + pronunciationFiles[word] + '/En-us-' + word + '.ogg';
 }
 
-async function startListening() {
-  const accent = progress.voice;
-  setModal(`<div class="modal-head"><h2 id="modal-title">Listen and spell</h2>${closeButton}</div>
-    <p id="recording-status" role="status">Finding pronunciation recordings…</p>`);
-  const status = modal.querySelector('#recording-status');
-  const candidates = shuffle(words).slice(0, 18);
-  const available = [];
-  for (let index = 0; index < candidates.length && available.length < 6; index += 6) {
-    const batch = await Promise.allSettled(candidates.slice(index, index + 6).map(async word => ({
-      ...word, recording: await recordingFor(word.correct, accent)
-    })));
-    if (!status.isConnected || !modal.open) return;
-    for (const result of batch) {
-      if (result.status === 'fulfilled' && result.value.recording) available.push(result.value);
-    }
-    if (batch.every(result => result.status === 'rejected')) break;
-  }
-  if (available.length) start('listening', undefined, available.slice(0, 6));
-  else status.textContent = 'No recordings could be loaded. Check your internet connection and try again.';
+function startListening() {
+  const available = words.filter(word => Object.hasOwn(pronunciationFiles, word.correct));
+  const selected = shuffle(available).slice(0, 6).map(word => ({
+    ...word, recording: recordingFor(word.correct)
+  }));
+  start('listening', undefined, selected);
+}
+
+function showAudioCredits() {
+  const links = Object.keys(pronunciationFiles).map(word =>
+    '<li><a href="https://commons.wikimedia.org/wiki/File:En-us-' + word +
+    '.ogg" target="_blank" rel="noopener noreferrer">' + word + '</a></li>'
+  ).join('');
+  setModal('<div class="modal-head"><h2 id="modal-title">Recording credits</h2>' + closeButton +
+    '</div><p>Each Wikimedia Commons file page lists the speaker and licence. The recordings play as published.</p><ul>' + links + '</ul>');
 }
 
 function playRecording(url) {
@@ -787,9 +773,6 @@ modal.addEventListener('change', event => {
     progress.sounds = event.target.checked;
     if (progress.sounds) playEffect('correct');
   }
-  if (event.target.id === 'voice') {
-    progress.voice = event.target.value;
-  }
   saveProgress();
   render();
 });
@@ -823,10 +806,11 @@ document.addEventListener('click', event => {
       playRecording(session.questions[session.index].word.recording);
       break;
     case 'preview-voice':
-      recordingFor('hello', progress.voice).then(url => {
-        if (url && control.isConnected && modal.open) playRecording(url);
-        else if (!url) notify('No preview recording is available.');
-      }).catch(() => notify('The recording service is unavailable.'));
+      playRecording(recordingFor('hello'));
+      break;
+    case 'audio-credits':
+      event.preventDefault();
+      showAudioCredits();
       break;
     case 'settings':
       settings();
