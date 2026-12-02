@@ -249,7 +249,10 @@ function start(mode, id, listeningWords = []) {
   showExercise(true);
 }
 
-function setModal(body) {
+let pendingResult;
+
+function setModal(body, fullScreen = false) {
+  modal.classList.toggle('streak-overlay', fullScreen);
   modal.innerHTML = '<div class="modal-inner">' + body + '</div>';
   if (!modal.open) {
     previousFocus = document.activeElement;
@@ -322,7 +325,9 @@ function complete() {
   progress.xp += xp;
   progress.attempts += total;
   progress.correct += correct;
-  progress.days[dayKey()] = (progress.days[dayKey()] || 0) + xp;
+  const today = dayKey();
+  const firstPractice = !progress.days[today];
+  progress.days[today] = (progress.days[today] || 0) + xp;
   if (session.mode === 'lesson') progress.completed[session.id] = Math.max(correct, progress.completed[session.id] ?? 0);
   session.results.forEach(result => {
     const id = result.word.id;
@@ -331,6 +336,34 @@ function complete() {
   });
   saveProgress();
   render();
+  if (firstPractice) {
+    pendingResult = () => showResult(correct, total, xp);
+    showStreakCelebration(streak());
+    return;
+  }
+  showResult(correct, total, xp);
+}
+
+function showStreakCelebration(days) {
+  const label = days === 1 ? '1 day' : days + ' days';
+  const sparks = Array.from({ length: 10 }, () => '<i></i>').join('');
+  setModal(`<div class="streak-celebration">
+    <div class="celebration-flame" aria-hidden="true">${sparks}${icon('flame')}</div>
+    <h2 id="modal-title" tabindex="-1">${label} in a row</h2>
+    <p>${days === 1 ? 'Your streak starts today.' : 'Today’s practice extended your streak.'}</p>
+    <div class="days celebration-days" aria-label="Practice over the last seven days">${week()}</div>
+    ${button('See results', 'streak-results', 'lime')}
+  </div>`, true);
+  modal.querySelector('#modal-title').focus();
+}
+
+function revealStreakResult() {
+  const result = pendingResult;
+  pendingResult = undefined;
+  result?.();
+}
+
+function showResult(correct, total, xp) {
   setModal(`<div class="modal-head"><span></span>${closeButton}</div><div class="summary">${tile('star', 'peach')}
     <h2 id="modal-title" tabindex="-1">${correct === total ? 'Perfect round!' : 'Practice complete'}</h2>
     <div class="score">${correct} / ${total}</div><p>${session.title} · +${xp} XP</p>
@@ -452,9 +485,17 @@ document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML 
 window.addEventListener('hashchange', render);
 modal.addEventListener('close', () => {
   activeRecording?.pause();
+  pendingResult = undefined;
+  modal.classList.remove('streak-overlay');
   session = undefined;
   if (previousFocus?.isConnected) previousFocus.focus();
   else document.querySelector('[aria-current="page"]').focus();
+});
+
+modal.addEventListener('cancel', event => {
+  if (!pendingResult) return;
+  event.preventDefault();
+  revealStreakResult();
 });
 
 modal.addEventListener('submit', event => {
@@ -491,6 +532,9 @@ document.addEventListener('click', event => {
       break;
     case 'close':
       closeModal();
+      break;
+    case 'streak-results':
+      revealStreakResult();
       break;
     case 'restart':
       // Reuse the exact round so learners can compare attempts.
