@@ -213,3 +213,86 @@ dialog::backdrop { background: #17112694; backdrop-filter: blur(4px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* The learning workspace uses the same palette in both dashboard renderers. */
+:root {
+  --page: #f4f3fa;
+  --ink: #1e1833;
+  --muted: #625c76;
+  --line: #e2ddee;
+  --accent: #632ec6;
+  --accent-dark: #4b229c;
+  --shadow: 0 7px 22px #26194a08;
+}
+.sidebar { background: #191427; color: #fff; border-color: #302544; padding-inline: 16px; }
+.brand { letter-spacing: -0.07em; }
+.brand-icon { background: #ddff9c; color: #272138; box-shadow: none; }
+.brand-dot { color: #ddff9c; }
+.navigation a, .settings-link { color: #c9c0da; min-height: 47px; font-size: .94rem; }
+.navigation a:hover, .settings-link:hover { color: #fff; background: #302643; }
+.navigation a[aria-current="page"] { color: #ecffd0; background: #364332; }
+.nav-count { background: #262033; }
+.course-id { border-color: #3a304c; }
+.course-id small { color: #c9c0da; }
+.topbar { background: #fbfaff; }
+.top-streak { background: #ffecd5; color: #793718; }
+.dashboard { gap: clamp(16px, 2.5vw, 29px); }
+.hero {
+  min-height: clamp(307px, 31vw, 378px);
+  border-radius: 25px;
+  padding: clamp(24px, 4vw, 48px);
+  background: #21133b;
+  box-shadow: 0 14px 28px #2b175327;
+}
+.hero::before {
+  opacity: 1;
+  background: radial-gradient(ellipse at 86% 34%, #7040ac 0%, transparent 58%),
+    radial-gradient(#dfc6ff32 1px, transparent 1px);
+  background-size: auto, 17px 17px;
+}
+.hero-content { max-width: 62%; }
+.hero .eyebrow { margin-bottom: 4px; font-size: .72rem; color: #ebdcff; }
+.hero h1 {
+  font-size: clamp(2.35rem, 4.65vw, 4.65rem);
+  line-height: .96;
+  letter-spacing: -.078em;
+  max-width: 9ch;
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+.hero p { color: #e8def5; }
+.hero .button { min-height: 49px; padding-inline: 19px; }
+.hero .button.lime { color: #24292c; background: #ddff9c; }
+.hero .button.lime:hover { background: #edffd1; }
+.visual-field { position: absolute; inset: 0 0 0 49%; pointer-events: none; }
+.hero-canvas { position: absolute; inset: 0; pointer-events: auto; }
+.visual-field .hero-art { right: 50%; transform: translate(50%, -50%); }
+.visual-field:has(canvas) .hero-art { visibility: hidden; }
+.art-tile { box-shadow: 0 9px 0 #18112666, 0 20px 30px #130a2899; }
+.tile-a { background: #ddff9c; color: #24213b; }
+.tile-b { background: #c3a9ff; color: #261b44; }
+.card { border-radius: 17px; }
+.unit { min-height: 96px; padding: 14px; }
+.unit strong { font-family: Manrope, system-ui, sans-serif; font-size: .94rem; }
+.unit small { font-size: .81rem; }
+.rail-card { padding: clamp(14px, 1.6vw, 21px); }
+.rail-card .tile-icon { width: 35px; height: 35px; }
+.section-title { margin-top: 30px; }
+.section-title h2 { font-size: 1.46rem; }
+.review-card { padding: clamp(16px, 2vw, 26px); }
+.page-heading h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); letter-spacing: -.065em; }
+.stat strong { color: var(--accent-dark); }
+dialog { box-shadow: 0 30px 90px #12062362; }
+@media (max-width: 940px) {
+  .hero { min-height: 310px; }
+}
+@media (max-width: 680px) {
+  .sidebar { padding-inline: 7px; }
+  .sidebar a, .sidebar button { font-size: .72rem; }
+  .hero { min-height: 274px; border-radius: 19px; padding: 23px 17px; }
+  .hero h1 { font-size: clamp(2.3rem, 8.5vw, 3.45rem); }
+  .hero-content { max-width: 69%; }
+  .visual-field { left: 55%; }
+  .visual-field .hero-art { transform: translate(50%, -50%) scale(.60); }
+  .unit { min-height: 86px; padding: 9px; }
+}

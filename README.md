@@ -27,6 +27,13 @@ Progress is saved in browser storage when the learner finishes a round. A correc
 answer in the mistakes queue clears that word.
 The standalone app has no package installation step or back-end dependency.
 
+The dashboard uses React 19 and React Three Fiber when the browser can load
+their modules from esm.sh. WebGL is only used for the illustration. The
+dashboard and exercises still work offline via the built-in HTML and CSS
+fallback, including the bundled dictation recordings. Run
+`node build-standalone.mjs` after editing files in `dist` to refresh the single
+classroom file.
+
 ## Database-backed progress
 
 Run `node server.mjs` from the project directory with Node.js 24 and open

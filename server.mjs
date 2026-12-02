@@ -12,6 +12,8 @@ const update = db.prepare('UPDATE profiles SET progress = ?, revision = revision
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/dashboard.mjs', ['dashboard.mjs', 'text/javascript; charset=utf-8']],
+  ['/scene.mjs', ['scene.mjs', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/course.js', ['course.js', 'text/javascript; charset=utf-8']]
