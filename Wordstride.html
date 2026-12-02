@@ -148,7 +148,19 @@ dialog::backdrop { background: #17112694; backdrop-filter: blur(4px); }
 .answer:hover, .answer[aria-pressed="true"] { border-color: #9171e6; background: #f4edff; }
 .answer.correct { border-color: #27936b; background: #e0f7ec; }
 .answer.wrong { border-color: #c66556; background: #fff0eb; }
-.answer-input { display: block; width: 100%; border: 2px solid var(--line); border-radius: 11px; padding: 11px 12px; margin: 7px 0 11px; color: var(--ink); }
+.answer-input {
+  display: block;
+  width: 100%;
+  border: 2px solid #8e85a8;
+  border-radius: 11px;
+  padding: 11px 12px;
+  margin: 7px 0 11px;
+  color-scheme: light;
+  background-color: #fff;
+  color: #1d1834;
+  caret-color: #1d1834;
+}
+.answer-input:disabled { opacity: 1; background-color: #f3effa; }
 .feedback { background: #e5f8ee; border-radius: 11px; padding: 10px 13px; margin: 10px 0 15px; color: #174c36; }
 .feedback.wrong { background: #fff0e9; color: #753b25; }
 .feedback p { margin: 3px 0 0; }
