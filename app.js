@@ -189,6 +189,12 @@ function progressPage() {
     }).join('')}</ul></section>`;
 }
 
+let reactView;
+window.registerWordstrideView = view => {
+  reactView = view;
+  render();
+};
+
 function render() {
   const requested = location.hash.slice(1);
   const page = Object.hasOwn(labels, requested) ? requested : 'learn';
@@ -201,7 +207,13 @@ function render() {
     if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  main.innerHTML = { learn: learnPage, review: reviewPage, progress: progressPage }[page]();
+  if (reactView) {
+    reactView({ page, progress: { ...progress }, units: course, icon, week: week(),
+      today: progress.days[dayKey()] || 0, streak: streak(),
+      misses: Object.keys(progress.review).length, audioAvailable });
+  } else {
+    main.innerHTML = { learn: learnPage, review: reviewPage, progress: progressPage }[page]();
+  }
 }
 
 function shuffle(items) {
