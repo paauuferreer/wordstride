@@ -37,8 +37,8 @@ function Activity({ view }) {
       h('p', { className: 'goal-number' }, h('strong', null, today), ' / ', progress.goal, ' XP'),
       h('progress', { className: 'meter', 'aria-label': 'Daily XP goal', max: progress.goal, value: today }),
       h('p', null, today >= progress.goal ? 'Goal reached for today.' : 'Finish a lesson to earn XP.')),
-    h('section', { className: 'card rail-card' },
-      h('h2', { className: 'rail-title' }, h(Tile, { name: 'flame', colour: 'peach', view }), streak + '-day streak'),
+    h('section', { className: 'card rail-card streak-card', 'data-lit': streak > 0 },
+      h('h2', { className: 'rail-title' }, h(Tile, { key: streak, name: 'flame', colour: 'peach', view }), streak + '-day streak'),
       h('div', { className: 'days', dangerouslySetInnerHTML: { __html: view.week } }),
       h('p', null, streak ? 'Your last seven days of practice.' : 'Practise today to start your streak.')),
     h('section', { className: 'card rail-card' },
@@ -110,7 +110,9 @@ function Progress({ view }) {
   ];
   return h(React.Fragment, null, heading('Your progress', 'Track your best scores, accuracy and daily practice.'),
     h('div', { className: 'stats-grid' }, stats.map(([title, value, name, colour]) =>
-      h('article', { key: title, className: 'card stat' }, h(Tile, { name, colour, view }),
+      h('article', { key: title, className: 'card stat' + (name === 'flame' ? ' streak-card' : ''),
+        'data-lit': name === 'flame' ? value > 0 : undefined },
+        h(Tile, { key: name === 'flame' ? value : name, name, colour, view }),
         h('h2', null, title), h('strong', null, value)))),
     h('section', { className: 'card results' }, h('h2', null, 'Best lesson scores'),
       h('ul', null, view.units.map(unit => {
