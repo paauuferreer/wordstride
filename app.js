@@ -34,11 +34,10 @@ let profileBusy = false;
 const words = course.flatMap(unit => unit.words);
 const labels = { learn: 'Learn', review: 'Review', progress: 'Progress' };
 const audioAvailable = typeof Audio === 'function';
-const pronunciationFiles = {
-  necessary: '1/15', friend: '8/89', answer: 'b/bb', business: '7/77',
-  privilege: '5/5e', successful: 'f/f5', foreign: '7/7e', February: '9/92',
-  grammar: 'e/e1', pronunciation: '0/0b', hello: '5/52'
-};
+const pronunciationWords = new Set([
+  'necessary', 'friend', 'answer', 'business', 'privilege', 'successful',
+  'foreign', 'February', 'grammar', 'pronunciation', 'hello'
+]);
 let activeRecording;
 let session;
 let previousFocus;
@@ -172,7 +171,7 @@ function reviewPage() {
       <article class="card review-card">${tile('layers', 'teal')}<h2>Your mistakes</h2><p>${misses ? misses + (misses === 1 ? ' word is' : ' words are') + ' waiting in your queue. Correct them to clear them.' : 'Words you miss in a finished session will appear here.'}</p>
         ${misses ? button('Review mistakes', 'mistakes') : '<a class="button secondary" href="#learn">Choose a lesson</a>'}</article>
       <article class="card review-card">${tile('shuffle')}<h2>Mixed challenge</h2><p>Eight words from across the course, with a different mix each time.</p>${button('Start challenge', 'mixed')}</article>
-      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Spell words from American English recordings. Internet access required.' : 'Audio playback is unavailable in this browser.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
+      <article class="card review-card">${tile('headphones', 'blue')}<h2>Listen and spell</h2><p>${audioAvailable ? 'Listen to American English recordings and spell what you hear.' : 'Audio playback is unavailable in this browser.'}</p>${audioAvailable ? button('Start listening', 'listening') : ''}</article>
     </div>`;
 }
 
@@ -358,11 +357,11 @@ function settings() {
 }
 
 function recordingFor(word) {
-  return 'https://upload.wikimedia.org/wikipedia/commons/' + pronunciationFiles[word] + '/En-us-' + word + '.ogg';
+  return window.wordstrideRecordings?.[word] || './audio/En-us-' + word + '.ogg';
 }
 
 function startListening() {
-  const available = words.filter(word => Object.hasOwn(pronunciationFiles, word.correct));
+  const available = words.filter(word => pronunciationWords.has(word.correct));
   const selected = shuffle(available).slice(0, 6).map(word => ({
     ...word, recording: recordingFor(word.correct)
   }));
@@ -370,7 +369,7 @@ function startListening() {
 }
 
 function showAudioCredits() {
-  const links = Object.keys(pronunciationFiles).map(word =>
+  const links = [...pronunciationWords].map(word =>
     '<li><a href="https://commons.wikimedia.org/wiki/File:En-us-' + word +
     '.ogg" target="_blank" rel="noopener noreferrer">' + word + '</a></li>'
   ).join('');
