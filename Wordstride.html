@@ -296,6 +296,58 @@ dialog::backdrop { background: #17112694; backdrop-filter: blur(4px); }
 .page-heading h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); letter-spacing: -.065em; }
 .stat strong { color: var(--accent-dark); }
 dialog { box-shadow: 0 30px 90px #12062362; }
+.streak-card .tile-icon.peach { position: relative; }
+.streak-card[data-lit="false"] .tile-icon.peach { background: #f0edf4; color: #716880; }
+.streak-card[data-lit="true"] .tile-icon.peach { color: #b44119; background: #ffe6c4; }
+.streak-card[data-lit="true"] .tile-icon.peach svg { fill: #ffc55f; }
+.streak-card[data-lit="true"] .tile-icon.peach svg path + path { fill: #fff3c4; }
+.streak-card[data-lit="true"] .tile-icon.peach::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: 4px;
+  height: 4px;
+  background: #f6a32e;
+  border-radius: 50%;
+  box-shadow: 10px 6px #ea6a29, -10px 7px #ffbf44;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streak-card[data-lit="true"] .tile-icon.peach svg {
+    transform-origin: 50% 88%;
+    animation: flame-ignite .55s cubic-bezier(.15,.75,.32,1.3) both,
+      flame-flicker 2.4s .65s ease-in-out infinite;
+  }
+  .streak-card[data-lit="true"] .tile-icon.peach::after { animation: flame-embers .85s .1s ease-out both; }
+  .rail-card .meter::-webkit-progress-value { animation: meter-rise .66s cubic-bezier(.2,.8,.2,1) both; }
+  .rail-card .meter::-moz-progress-bar { animation: meter-rise .66s cubic-bezier(.2,.8,.2,1) both; }
+  .card.unit, .review-card { animation: lesson-enter .34s cubic-bezier(.15,.7,.3,1) both; }
+  .unit:nth-child(2n), .review-card:nth-child(2) { animation-delay: 45ms; }
+  .unit:nth-child(n+3), .review-card:nth-child(3) { animation-delay: 90ms; }
+  .feedback { animation: lesson-enter .24s ease-out both; }
+  .summary .tile-icon { animation: result-pop .48s cubic-bezier(.2,.75,.3,1.35) both; }
+  .summary .score { animation: lesson-enter .33s .09s ease-out both; }
+}
+@keyframes flame-ignite {
+  0% { opacity: .25; transform: scale(.45, .2); }
+  58% { opacity: 1; transform: scale(1.13, 1.28) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(.95, 1.09) rotate(-4deg); }
+  70% { transform: scale(1.06, .94) rotate(4deg); }
+}
+@keyframes flame-embers {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.4); }
+  25% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-50%, -17px) scale(1.25); }
+}
+@keyframes meter-rise { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+@keyframes lesson-enter { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+@keyframes result-pop { from { opacity: 0; transform: scale(.5) rotate(-14deg); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 940px) {
   .hero { min-height: 310px; }
 }
@@ -580,7 +632,7 @@ function learnPage() {
     </section>
   </div><aside class="rail" aria-label="Your learning activity">
     <section class="card rail-card"><h2 class="rail-title">${tile('target')} Daily goal</h2><p class="goal-number"><strong>${today}</strong> / ${progress.goal} XP</p><progress class="meter" aria-label="Daily XP goal" max="${progress.goal}" value="${today}"></progress><p>${today >= progress.goal ? 'Goal reached for today.' : 'Finish a lesson to earn XP.'}</p></section>
-    <section class="card rail-card"><h2 class="rail-title">${tile('flame', 'peach')} ${streak()}-day streak</h2><div class="days">${week()}</div><p>${streak() ? 'Your last seven days of practice.' : 'Practise today to start your streak.'}</p></section>
+    <section class="card rail-card streak-card" data-lit="${streak() > 0}"><h2 class="rail-title">${tile('flame', 'peach')} ${streak()}-day streak</h2><div class="days">${week()}</div><p>${streak() ? 'Your last seven days of practice.' : 'Practise today to start your streak.'}</p></section>
     <section class="card rail-card"><h2 class="rail-title">${tile('layers', 'teal')} Review queue</h2><p class="goal-number"><strong>${misses}</strong> ${misses === 1 ? 'word' : 'words'} to revisit</p><a class="text-link" href="#review">Open review</a></section>
   </aside></div>`;
 }
@@ -602,7 +654,7 @@ function progressPage() {
     <div class="stats-grid">
       <article class="card stat">${tile('spark')}<h2>Total XP</h2><strong>${progress.xp}</strong></article>
       <article class="card stat">${tile('target', 'teal')}<h2>Accuracy</h2><strong>${accuracy}</strong></article>
-      <article class="card stat">${tile('flame', 'peach')}<h2>Day streak</h2><strong>${streak()}</strong></article>
+      <article class="card stat streak-card" data-lit="${streak() > 0}">${tile('flame', 'peach')}<h2>Day streak</h2><strong>${streak()}</strong></article>
     </div>
     <section class="card results"><h2>Best lesson scores</h2><ul>${course.map(unit => {
       const score = progress.completed[unit.id];
@@ -986,8 +1038,8 @@ function Activity({ view }) {
       h('p', { className: 'goal-number' }, h('strong', null, today), ' / ', progress.goal, ' XP'),
       h('progress', { className: 'meter', 'aria-label': 'Daily XP goal', max: progress.goal, value: today }),
       h('p', null, today >= progress.goal ? 'Goal reached for today.' : 'Finish a lesson to earn XP.')),
-    h('section', { className: 'card rail-card' },
-      h('h2', { className: 'rail-title' }, h(Tile, { name: 'flame', colour: 'peach', view }), streak + '-day streak'),
+    h('section', { className: 'card rail-card streak-card', 'data-lit': streak > 0 },
+      h('h2', { className: 'rail-title' }, h(Tile, { key: streak, name: 'flame', colour: 'peach', view }), streak + '-day streak'),
       h('div', { className: 'days', dangerouslySetInnerHTML: { __html: view.week } }),
       h('p', null, streak ? 'Your last seven days of practice.' : 'Practise today to start your streak.')),
     h('section', { className: 'card rail-card' },
@@ -1059,7 +1111,9 @@ function Progress({ view }) {
   ];
   return h(React.Fragment, null, heading('Your progress', 'Track your best scores, accuracy and daily practice.'),
     h('div', { className: 'stats-grid' }, stats.map(([title, value, name, colour]) =>
-      h('article', { key: title, className: 'card stat' }, h(Tile, { name, colour, view }),
+      h('article', { key: title, className: 'card stat' + (name === 'flame' ? ' streak-card' : ''),
+        'data-lit': name === 'flame' ? value > 0 : undefined },
+        h(Tile, { key: name === 'flame' ? value : name, name, colour, view }),
         h('h2', null, title), h('strong', null, value)))),
     h('section', { className: 'card results' }, h('h2', null, 'Best lesson scores'),
       h('ul', null, view.units.map(unit => {

@@ -159,7 +159,7 @@ function learnPage() {
     </section>
   </div><aside class="rail" aria-label="Your learning activity">
     <section class="card rail-card"><h2 class="rail-title">${tile('target')} Daily goal</h2><p class="goal-number"><strong>${today}</strong> / ${progress.goal} XP</p><progress class="meter" aria-label="Daily XP goal" max="${progress.goal}" value="${today}"></progress><p>${today >= progress.goal ? 'Goal reached for today.' : 'Finish a lesson to earn XP.'}</p></section>
-    <section class="card rail-card"><h2 class="rail-title">${tile('flame', 'peach')} ${streak()}-day streak</h2><div class="days">${week()}</div><p>${streak() ? 'Your last seven days of practice.' : 'Practise today to start your streak.'}</p></section>
+    <section class="card rail-card streak-card" data-lit="${streak() > 0}"><h2 class="rail-title">${tile('flame', 'peach')} ${streak()}-day streak</h2><div class="days">${week()}</div><p>${streak() ? 'Your last seven days of practice.' : 'Practise today to start your streak.'}</p></section>
     <section class="card rail-card"><h2 class="rail-title">${tile('layers', 'teal')} Review queue</h2><p class="goal-number"><strong>${misses}</strong> ${misses === 1 ? 'word' : 'words'} to revisit</p><a class="text-link" href="#review">Open review</a></section>
   </aside></div>`;
 }
@@ -181,7 +181,7 @@ function progressPage() {
     <div class="stats-grid">
       <article class="card stat">${tile('spark')}<h2>Total XP</h2><strong>${progress.xp}</strong></article>
       <article class="card stat">${tile('target', 'teal')}<h2>Accuracy</h2><strong>${accuracy}</strong></article>
-      <article class="card stat">${tile('flame', 'peach')}<h2>Day streak</h2><strong>${streak()}</strong></article>
+      <article class="card stat streak-card" data-lit="${streak() > 0}">${tile('flame', 'peach')}<h2>Day streak</h2><strong>${streak()}</strong></article>
     </div>
     <section class="card results"><h2>Best lesson scores</h2><ul>${course.map(unit => {
       const score = progress.completed[unit.id];
