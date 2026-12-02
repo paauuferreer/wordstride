@@ -77,14 +77,18 @@ const server = createServer(async (request, response) => {
         return json(response, 200, { progress: JSON.parse(row.progress), revision: row.revision });
       }
     }
-    const asset = method === 'GET' && assets.get(path);
+    const audio = /^\/audio\/En-us-[A-Za-z]+\.ogg$/.test(path) && path.slice(1);
+    const asset = method === 'GET' && (assets.get(path) || (audio && [audio, 'audio/ogg']));
     if (!asset) return json(response, 404, { error: 'Not found' });
     const [file, type] = asset;
     const data = await readFile(new URL('./dist/' + file, import.meta.url));
     response.writeHead(200, { 'Content-Type': type });
     response.end(data);
-  } catch {
-    if (!response.headersSent) json(response, 500, { error: 'The progress server could not complete the request.' });
+  } catch (error) {
+    if (!response.headersSent) {
+      if (error.code === 'ENOENT') return json(response, 404, { error: 'Not found' });
+      json(response, 500, { error: 'The server could not complete the request.' });
+    }
   }
 });
 

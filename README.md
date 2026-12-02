@@ -1,8 +1,9 @@
 # Wordstride
 
 Wordstride helps learners spot and correct common English spelling errors. It uses
-British English spelling and uses American English pronunciation recordings from Wikimedia Commons. Dictation
-requires internet access. Recording credits are available in Settings.
+British English spelling and uses American English pronunciation recordings
+from Wikimedia Commons. The standalone classroom file embeds the recordings
+for offline dictation. Each file and its licence are linked in Settings.
 
 ## Run locally
 
